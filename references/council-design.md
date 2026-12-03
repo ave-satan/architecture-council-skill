@@ -145,7 +145,7 @@ available and allowed. Give the challenger original user statements, requirement
 provenance, and specialist findings, but hide the preferred candidate. Ask it to
 challenge the framing itself, unsupported exclusions and restrictions applied
 to the whole solution when they concern only one function. Record stable `actor_id`,
-role, input revision/hash, section link, and gate result in `evidence/council-review.md`.
+role, input revision/hash, section link, and gate result in `evidence/council-findings.md`.
 For L1 follow the explicit reduced profile in protocol section 3.2: no mandatory
 Solution Space Challenge, Preliminary Arbitration, or Red Team. Its Coverage
 status is `NOT_APPLICABLE_L1`; an independent final Arbiter remains required.
@@ -190,6 +190,23 @@ an input change rather than falsely labeling it a search failure.
 
 ## Maintain package quality
 
+Lead the charter with the user's journey. Name each feature as a distinct action (for example, send a message or upload a document), show the observable response and connect the steps into use cases. Describe applicable screens, chat controls or other interfaces and their significant states. Ask one independently answerable question per open decision. Put classification after the product narrative.
+
+Structure the target design from outside in: external services and named internal components within their owning system, then runtime interactions, lifecycle where significant, data models and interface contracts. Use inline Mermaid. Show the first runnable slice, including configuration, framework wiring and ownership of connections or background workers. Record the rationale, alternative and consequence of material decisions. See [C4 views](https://c4model.com/diagrams), [arc42 runtime scenarios](https://docs.arc42.org/section-6/) and [architecture decisions](https://docs.arc42.org/section-9/).
+
+Organize delivery into two parts: the ordered production launch procedure, then acceptance tests and the release decision each result supports. Keep task details in their canonical implementation view. At handoff reconcile the arbiter recommendation with actual review validation and open role gates. State the affected scope and conditions in the README and final message. A failed gate precludes declaring that scope ready.
+
+Write the README for the owner deciding what to hand to development. Use each document’s visible title in navigation links, in the artifact language. Link the implementation plan when it exists. Use the four
+decision sections in the README template. Start with the affected person, their
+problem and one end-to-end example. Explain the proposed behavior and the reason
+for the design choice. Translate material technical limits into consequences the
+owner can recognize. For each open product question, include a concrete case,
+the Council recommendation and what the answer changes. The owner must be able
+to answer from the README alone. Assign environment checks to their actual owner.
+End with the precise scope recommended for handoff, its blockers and one request
+for the decision needed now. If rework is needed, specify what must change. If
+the user already decided, record their answer and give the authorized next step.
+
 Use the root `README.md` as the single current decision, default human reading
 surface, and compact package index. Aim for 200–350 words for its decision
 content, shorter for a blocked evidence decision; keep navigation brief and
@@ -222,7 +239,7 @@ superseded ADR only when the current decision explicitly depends on it.
 - Keep requirements atomic and preserve the full chain: source -> requirement ->
   architecture/ADR -> delivery increment -> verification -> production signal.
 - When the feature introduces or changes persisted, exchanged, cached, or derived
-  data, include a bounded reviewable data model in `target-architecture.md`.
+  data, include a bounded reviewable data model in `solution-architecture.md`.
   Cover the affected entities, value objects or messages; important fields and
   types/optionality; identifiers, uniqueness and indexes; relationships and
   cardinality; ownership, invariants and states; sensitivity, retention and
@@ -324,8 +341,8 @@ Keep the runner proportional: group existing commands where possible rather
 than building a general test framework for one short experiment.
 
 Keep README as the current decision, basic package navigation, and next gate.
-Keep risks and assumptions in requirements.md, and the current-to-target path,
-rollout and rollback in delivery-plan.md. After material input changes, update
+Keep risks and assumptions in requirements-and-risks.md, and the current-to-target path,
+rollout and rollback in rollout-and-acceptance.md. After material input changes, update
 affected normative documents and classification together and remove obsolete
 prose from the current package. Keep one current section per role in Council
 Review; repository history, not versioned files in `evidence/`, preserves older
@@ -358,14 +375,14 @@ answer in chat; record their answer and source yourself without inventing approv
 
 An approved revision can still be reviewed elsewhere. Any material change to
 requirements, architecture, or evidence creates a new revision and returns the
-package to Human Review. Create `implementation-plan.md` only when implementation
+package to Human Review. Create `work-breakdown.md` only when implementation
 preparation is requested; it is a plan/instruction, not permission to begin work.
 
 ## Package navigation
 
 Every reference to another package document must be a clickable relative Markdown
 link with a descriptive label, including prose, tables, briefs, ADRs and evidence.
-Resolve paths from the referring document (`../requirements.md` inside evidence).
+Resolve paths from the referring document (`../requirements-and-risks.md` inside evidence).
 Link specific requirements, findings and sections to existing anchors; add stable
 explicit anchors when needed. Plain filenames, backticked paths and bare IDs do
 not replace navigation links. Keep machine-readable fields and code syntax

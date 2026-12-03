@@ -287,7 +287,7 @@ Arbiter, но не связан ею. Его approval не является ко
 - любую профильную роль и Red Team;
 - автора или профильного reviewer и Arbiter.
 
-Council Orchestrator ведёт секции запусков и reviews в `evidence/council-review.md`. Для каждого запуска роли там
+Council Orchestrator ведёт секции запусков и reviews в `evidence/council-findings.md`. Для каждого запуска роли там
 фиксируются `run_id`, роль, `actor_id`, входная архитектурная ревизия или hash,
 выходной артефакт, время и результат gate. Текстового заявления
 «review независим» без этой записи недостаточно.
@@ -308,29 +308,29 @@ Council Orchestrator ведёт секции запусков и reviews в `evi
 ```text
 architecture/001 — Название пакета/
 ├── README.md
-├── feature-charter.md
-├── requirements.md
-├── current-system.md или system-context.md
-├── target-architecture.md
-├── delivery-plan.md
+├── user-scenarios.md
+├── requirements-and-risks.md
+├── existing-system.md или system-boundaries.md
+├── solution-architecture.md
+├── rollout-and-acceptance.md
 ├── adr/
 └── evidence/
-    └── council-review.md
+    └── council-findings.md
 ```
 
 Нормативные источники:
 
-- бизнес-контекст, scope и классификация — `feature-charter.md`;
-- требования, риски и предположения — `requirements.md`;
-- текущее состояние — `current-system.md`, а для greenfield внешние границы —
-  `system-context.md`;
-- целевое устройство — `target-architecture.md`;
+- бизнес-контекст, scope и классификация — `user-scenarios.md`;
+- требования, риски и предположения — `requirements-and-risks.md`;
+- текущее состояние — `existing-system.md`, а для greenfield внешние границы —
+  `system-boundaries.md`;
+- целевое устройство — `solution-architecture.md`;
 - причины ключевых решений — `adr/`;
-- переход, порядок реализации и проверки — `delivery-plan.md`;
+- порядок запуска в проде и приёмочные проверки — `rollout-and-acceptance.md`;
 - рекомендация, условия, решение человека и базовая навигация — `README.md`;
 - независимые reviews, пространство вариантов, роли, gates и validation —
-  `evidence/council-review.md`;
-- задачи и handoff будущей реализации — `implementation-plan.md`, создаваемый
+  `evidence/council-findings.md`;
+- задачи и handoff будущей реализации — `work-breakdown.md`, создаваемый
   только при отдельной подготовке реализации.
 
 Evidence хранит только актуальные основания текущего решения и не переопределяет
@@ -495,7 +495,7 @@ revision и при необходимости точный диапазон ст
 регистрируется как finding, а не разрешается молча. Существующее поведение не
 считается автоматически правильным.
 
-Для greenfield создаётся отдельный `system-context.md`: пользователи и акторы,
+Для greenfield создаётся отдельный `system-boundaries.md`: пользователи и акторы,
 внешние системы, trust boundaries, доступные платформы, организационные и
 технологические ограничения, ожидаемая среда эксплуатации и неизвестные. В
 greenfield не заполняется brownfield-oriented Current System Dossier.
@@ -524,7 +524,7 @@ greenfield не заполняется brownfield-oriented Current System Dossie
 блокировки. Допускается один основной и один дополнительный focused round, если
 первые ответы создали новые существенные вопросы.
 
-**Выходы:** `feature-charter.md`, `current-system.md` или `system-context.md`,
+**Выходы:** `user-scenarios.md`, `existing-system.md` или `system-boundaries.md`,
 assumptions и open questions.
 
 **Gate:** Feature Charter имеет `READY` или `READY_WITH_ASSUMPTIONS`. При
@@ -570,7 +570,7 @@ Quality attribute связывается со сценарием и по воз�
 считаются пользовательским поведением, если пользователь может заметить их
 последствия.
 
-**Выход:** `requirements.md` и начальная traceability matrix с обязательными
+**Выход:** `requirements-and-risks.md` и начальная traceability matrix с обязательными
 колонками Architecture/ADR, Vertical Increment, Verification и Production
 Signal.
 
@@ -841,7 +841,7 @@ Domain
 существенный finding, обновляет архитектуру, перечисляет изменения и объясняет
 отклонённые рекомендации. Затем выполняется focused re-review.
 
-**Выходы:** `target-architecture.md`, обновлённые delivery, requirements с рисками
+**Выходы:** `solution-architecture.md`, обновлённые delivery, requirements с рисками
 и assumptions, ADR по необходимости и verification draft. Если решение вводит
 или меняет хранимые, передаваемые, кешируемые либо производные данные, Target
 Architecture содержит ограниченную, но достаточную для ревью модель данных:
@@ -852,7 +852,7 @@ Architecture содержит ограниченную, но достаточн�
 заполняется вымышленной детализацией. При отсутствии изменения модели достаточно
 короткой фиксации этого факта и ссылки на актуальную модель текущей системы.
 Изменённая модель обязательно получает встроенную Mermaid-схему в
-`target-architecture.md`: `erDiagram` для сущностей, связей и кардинальности;
+`solution-architecture.md`: `erDiagram` для сущностей, связей и кардинальности;
 `classDiagram` — когда понятнее показать DTO, сообщения, объекты-значения или
 структуру документов. Рядом остаётся компактная таблица для типов, допустимости
 `null`, индексов, ограничений, сроков хранения и эволюции, которые схема не
@@ -964,7 +964,7 @@ Delivery Plan также содержит инкременты, промежут
 оправдывает их сокрытие. Подробности даются адресными ссылками. Ниже README
 сохраняет компактный блок базовой навигации, не повторяя содержание документов.
 
-**Выходы:** обновлённые README, `delivery-plan.md` и секция
+**Выходы:** обновлённые README, `rollout-and-acceptance.md` и секция
 Package Validation в Council Review. Implementation Plan в design run не создаётся.
 
 **Gate:** traceability завершена, зависимости и владельцы назначены, rollout и
@@ -1003,7 +1003,7 @@ revision и источник ответа в секции `AC:HUMAN_REVIEW` READ
 сохраняет свой scope: рекомендуемый первый инкремент не сужает её и не требует
 повторного разрешения после каждого результата. При подготовке реализации
 команда может быть передана новой сессии вместе с созданным тогда
-`implementation-plan.md`.
+`work-breakdown.md`.
 
 **Выход:** обновлённая секция Human Review и статусы README.
 
@@ -1427,7 +1427,7 @@ revision и разрешённый scope; однозначный контекс�
 рекомендуемая точка начала, не предел разрешения. После закрытия его обязательных
 условий продолжай доступную работу в том же scope без повторного запроса команды.
 
-`implementation-plan.md` создаётся при подготовке реализации и является
+`work-breakdown.md` создаётся при подготовке реализации и является
 планом/инструкцией, а не разрешением. Его наличие,
 человеческий approval или консенсус Council сами по себе не запускают работу.
 

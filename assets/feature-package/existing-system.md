@@ -11,7 +11,7 @@ artifact_language: "{{USER_LANGUAGE}}"
 updated_at: "{{YYYY-MM-DD}}"
 ---
 
-# Текущая система
+# Как устроена текущая система
 
 - Границы и источники: {{BOUNDARY_AND_PRIMARY_SOURCES}}
 - Текущий сквозной поток: {{FLOW}}
@@ -24,7 +24,7 @@ updated_at: "{{YYYY-MM-DD}}"
 %% ac_scope: {{SCOPE}}
 %% ac_legend: стрелка — наблюдаемая связь
 %% ac_revision: {{REVISION}}
-%% ac_normative: current-system.md
+%% ac_normative: existing-system.md
 flowchart LR
     User[{{ACTOR}}] --> Client[{{CLIENT}}] --> Service[{{SERVICE}}] --> Store[({{STORE}})]
 ```
@@ -47,6 +47,7 @@ flowchart LR
 - Итог исследования: `{{PASS|REWORK|BLOCKED}}`; {{RATIONALE}}
 
 <!-- AC:CODE_EVIDENCE -->
+
 | ID утверждения | Путь от корня репозитория | Ревизия | Начальная строка | Конечная строка |
 |---|---|---|---:|---:|
 | {{CLAIM_ID}} | {{PATH}} | {{FULL_COMMIT_SHA_OR_WORKTREE_SHA256}} | {{START}} | {{END}} |

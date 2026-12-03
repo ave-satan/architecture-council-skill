@@ -14,7 +14,7 @@ from implementation_plan import check_implementation_plan
 from package_contract import (frontmatter, selected_roles, check_links, check_readme,
     check_status_consistency, check_traceability, check_roles, check_solution_space_coverage,
     check_diagrams, check_evidence_locations, check_classification, check_current_validation,
-    check_evidence_hygiene, compact_package, mandatory_roles, without_validation_record)
+    check_evidence_hygiene, artifact_path, compact_package, mandatory_roles, without_validation_record)
 
 
 PLACEHOLDER_RE = re.compile(r"\{\{[^{}]+\}\}")
@@ -99,7 +99,7 @@ def check_required_files(
             required += manifest_nested.get("conditional_by_role", {}).get(role, [])
 
     for value in sorted(set(required)):
-        path = package / manifest_to_package_path(value)
+        path = artifact_path(package, str(manifest_to_package_path(value)))
         if not path.is_file():
             report.error(f"Отсутствует обязательный артефакт: {path.relative_to(package)}")
 
@@ -111,7 +111,7 @@ def check_placeholders(package: Path, report: Report, template_mode: bool, valid
         if path.suffix not in {".md", ".mmd", ".yaml", ".yml"} or ".template." in path.name:
             continue
         text = read_text(path)
-        if validation_candidate and compact_package(package) and path == package / 'evidence/council-review.md':
+        if validation_candidate and compact_package(package) and path == artifact_path(package, 'evidence/council-findings.md'):
             text = without_validation_record(text)
         if PLACEHOLDER_RE.search(text):
             report.error(f"Остались placeholders: {path.relative_to(package)}")

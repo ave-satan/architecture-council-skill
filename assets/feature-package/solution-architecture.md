@@ -9,7 +9,7 @@ artifact_language: "{{USER_LANGUAGE}}"
 updated_at: "{{YYYY-MM-DD}}"
 ---
 
-# Целевая архитектура
+# Архитектура решения
 
 - Цели / границы / исключения: {{BR_QA_IDS_AND_CHARTER_LINK}}
 - Ключевой механизм и границы: {{END_TO_END_SUMMARY}}
@@ -21,10 +21,14 @@ updated_at: "{{YYYY-MM-DD}}"
 %% ac_scope: {{SCOPE}}
 %% ac_legend: стрелка — обязательная связь
 %% ac_revision: {{REVISION}}
-%% ac_normative: target-architecture.md
+%% ac_normative: solution-architecture.md
 flowchart LR
-    User[{{ACTOR}}] --> Client[{{CLIENT}}] --> Core[{{CORE}}] --> Store[({{SYSTEM_OF_RECORD}})]
-    Core --> External[{{EXTERNAL_OR_OPTIONAL}}]
+    Actor["{{ACTOR}}"] -->|{{USER_ACTION}}| Entry
+    subgraph System["{{SYSTEM_BOUNDARY}}"]
+      Entry["{{ENTRY_COMPONENT}}"] -->|{{COMMAND}}| Core["{{DOMAIN_COMPONENT}}"]
+      Core -->|{{DATA_OPERATION}}| Store[("{{STORE}}")]
+    end
+    Core -->|{{PROTOCOL_AND_PURPOSE}}| External["{{EXTERNAL_SERVICE}}"]
 ```
 
 ## Ключевой сценарий {{SCN_ID}}
@@ -36,7 +40,7 @@ flowchart LR
 %% ac_scope: {{SCOPE}}
 %% ac_legend: сплошная стрелка — запрос, пунктирная — ответ
 %% ac_revision: {{REVISION}}
-%% ac_normative: target-architecture.md
+%% ac_normative: solution-architecture.md
 sequenceDiagram
     actor User as {{ACTOR}}
     participant Client as {{CLIENT}}
@@ -49,11 +53,19 @@ sequenceDiagram
     Core-->>User: {{OBSERVABLE_OUTCOME}}
 ```
 
+При существенном жизненном цикле добавь диаграмму состояний. Для сложного взаимодействия покажи отдельную последовательность с отказом или повтором. Используй те же имена компонентов, что на обзорной схеме.
+
+## Как запускается приложение
+
+{{ENTRY_POINT_CONFIGURATION_FRAMEWORK_WIRING_RESOURCE_OWNERS_STARTUP_SHUTDOWN_AND_FIRST_WORKING_SCENARIO}}
+
 ## Компоненты и контракты
 
 | Компонент/контракт | Ответственность и семантика | Владеет / граница | Совместимость | Требования |
 |---|---|---|---|---|
 | {{ITEM}} | {{RESPONSIBILITY}} | {{OWNERSHIP}} | {{RULE}} | {{REQ_IDS}} |
+
+Для изменяемого интерфейса укажи участников, операцию или событие, вход, результат и ошибки. Порядок, повтор и совместимость опиши там, где они влияют на вызывающую сторону.
 
 ## Модель данных
 
@@ -71,7 +83,7 @@ sequenceDiagram
 %% ac_scope: {{DATA_MODEL_SCOPE}}
 %% ac_legend: связь показывает кардинальность целевой модели
 %% ac_revision: {{REVISION}}
-%% ac_normative: target-architecture.md
+%% ac_normative: solution-architecture.md
 erDiagram
     {{ENTITY_A}} ||--o{ {{ENTITY_B}} : "{{RELATION}}"
 ```
@@ -91,8 +103,9 @@ erDiagram
 
 ## Реализация и основания
 
+- Существенное решение: {{CONTEXT_CHOSEN_OPTION_DECISIVE_ALTERNATIVE_AND_CONSEQUENCES}}
 - Изменения / переиспользование / новые зависимости: {{BOUNDED_CHANGES_AND_JUSTIFICATION}}
-- Переход, выпуск и откат: [delivery-plan.md](delivery-plan.md)
-- Риски и допущения: [requirements.md](requirements.md)
+- Переход, выпуск и откат: [План запуска и приёмки](rollout-and-acceptance.md)
+- Риски и допущения: [Требования, риски и допущения](requirements-and-risks.md)
 - ADR только для самостоятельных решений: {{ADR_LINKS_OR_NONE}}
 - Блокирующие неизвестные и влияние на готовность: {{EVIDENCE_STATUS_AND_LINKS}}

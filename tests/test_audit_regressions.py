@@ -15,7 +15,7 @@ class AuditRegressionCLI(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.package = Path(self.temp.name) / "package"
         complete_compact_package(self.package)
-        self.council = self.package / "evidence/council-review.md"
+        self.council = self.package / "evidence/council-findings.md"
 
     def validate(self, *extra):
         return run("validate_package.py", self.package, "--level", "L2", "--context",
@@ -36,7 +36,7 @@ class AuditRegressionCLI(unittest.TestCase):
         path.write_text(text.replace(old, new, 1))
 
     def validation_row(self, row):
-        self.replace("evidence/council-review.md", "| r1 | 0 | 0 | None | PASS |", row)
+        self.replace("evidence/council-findings.md", "| r1 | 0 | 0 | None | PASS |", row)
 
     def restamp(self):
         result = run("record_classification.py", self.package)
@@ -47,7 +47,7 @@ class AuditRegressionCLI(unittest.TestCase):
                                 + f"\n## Retained external evidence\n[Source]({name})\n")
 
     def implementation_tasks(self, anchor="task-001"):
-        path = self.package / "implementation-plan.md"
+        path = self.package / "work-breakdown.md"
         path.write_text(f'''---
 architecture_revision: r1
 artifact_language: en
@@ -59,8 +59,8 @@ The actual user command determines the authorized implementation scope.
 <!-- AC:IMPLEMENTATION_TASKS -->
 | Task | Increment | Requirements | Dependencies | Status | Blocker | Acceptance | Verification | Evidence |
 |---|---|---|---|---|---|---|---|---|
-| [TASK-001 Export](#{anchor}) | [INC-001](delivery-plan.md) | [BR-001, FR-001](requirements.md) | — | READY | — | CSV roundtrip preserves books | [VER-001](delivery-plan.md) | — |
-| [TASK-002 Deliver](#task-002) | [INC-001](delivery-plan.md) | [FR-001](requirements.md) | — | READY | — | The user receives a local CSV | [VER-001](delivery-plan.md) | — |
+| [TASK-001 Export](#{anchor}) | [INC-001](rollout-and-acceptance.md) | [BR-001, FR-001](requirements-and-risks.md) | — | READY | — | CSV roundtrip preserves books | [VER-001](rollout-and-acceptance.md) | — |
+| [TASK-002 Deliver](#task-002) | [INC-001](rollout-and-acceptance.md) | [FR-001](requirements-and-risks.md) | — | READY | — | The user receives a local CSV | [VER-001](rollout-and-acceptance.md) | — |
 <a id="{anchor}"></a>
 ## TASK-001 Export
 Implement the existing CSV export contract; exclude import.
@@ -71,34 +71,34 @@ Return the exported file through the existing public application entrypoint.
         return path
 
     def test_empty_role_body_is_not_a_completed_review(self):
-        self.replace("evidence/council-review.md",
+        self.replace("evidence/council-findings.md",
                      "No blocking finding for the local export contract.", "")
         self.assertRejected(self.validate(), "RUN-001")
 
     def test_roles_cannot_all_point_to_another_runs_section(self):
         text = self.council.read_text()
-        text, count = re.subn(r"\]\(council-review\.md#run-\d+\)",
-                              "](council-review.md#run-001)", text)
+        text, count = re.subn(r"\]\(council-findings\.md#run-\d+\)",
+                              "](council-findings.md#run-001)", text)
         self.assertEqual(7, count)
         self.council.write_text(text)
         self.assertRejected(self.validate(), "RUN-002")
 
     def test_nested_foreign_run_cannot_supply_an_empty_runs_conclusion(self):
-        self.replace("evidence/council-review.md",
+        self.replace("evidence/council-findings.md",
                      "No blocking finding for the local export contract.", "")
-        self.replace("evidence/council-review.md", "### RUN-002", "#### RUN-002")
+        self.replace("evidence/council-findings.md", "### RUN-002", "#### RUN-002")
         self.assertRejected(self.validate(), "RUN-001")
 
     def test_own_nested_subheading_remains_part_of_the_runs_conclusion(self):
-        self.replace("evidence/council-review.md",
+        self.replace("evidence/council-findings.md",
                      "No blocking finding for the local export contract.",
                      "#### Basis for RUN-001\nNo blocking finding for the local export contract.")
         self.assertAccepted(self.validate())
 
     def test_fenced_example_cannot_replace_the_actual_role_ledger(self):
-        self.replace("evidence/council-review.md", "<!-- AC:ROLE_RUNS -->",
+        self.replace("evidence/council-findings.md", "<!-- AC:ROLE_RUNS -->",
                      "```markdown\n<!-- AC:ROLE_RUNS -->")
-        self.replace("evidence/council-review.md", '<a id="run-001"></a>',
+        self.replace("evidence/council-findings.md", '<a id="run-001"></a>',
                      '```\n<a id="run-001"></a>')
         self.assertRejected(self.validate(), "нет завершённого запуска")
 
@@ -147,28 +147,28 @@ This nested fence is part of the example, not the contract.
         self.validation_row("| {{REVISION_AND_COMMAND}} | {{ERRORS}} | {{GATES}} "
                             "| {{WARNINGS}} | {{PASS_OR_FAIL}} |")
         set_meta(self.council, package_validation_status="PENDING")
-        path = self.package / "requirements.md"
+        path = self.package / "requirements-and-risks.md"
         path.write_text(path.read_text() + "\n{{UNDECIDED_REQUIREMENT}}\n")
         self.restamp()
-        self.assertRejected(self.validate("--validation-candidate"), "requirements.md")
+        self.assertRejected(self.validate("--validation-candidate"), "requirements-and-risks.md")
 
     def test_requirement_link_cannot_point_to_a_different_requirement(self):
-        self.replace("requirements.md", "| BR-001 | FR-001 | SCN-001 |",
+        self.replace("requirements-and-risks.md", "| BR-001 | FR-001 | SCN-001 |",
                      "| BR-001 | [FR-001](#br-001-portable-copy) | SCN-001 |")
         self.restamp()
         self.assertRejected(self.validate(), "FR-001")
 
     def test_requirement_link_accepts_custom_html_anchor_on_its_definition(self):
-        self.replace("requirements.md", "## FR-001: Local CSV export",
+        self.replace("requirements-and-risks.md", "## FR-001: Local CSV export",
                      '<a id="local-export-requirement"></a>\n## FR-001: Local CSV export')
-        self.replace("requirements.md", "| BR-001 | FR-001 | SCN-001 |",
+        self.replace("requirements-and-risks.md", "| BR-001 | FR-001 | SCN-001 |",
                      "| BR-001 | [FR-001](#local-export-requirement) | SCN-001 |")
         self.restamp()
         self.assertAccepted(self.validate())
 
     def test_task_link_cannot_point_to_another_tasks_card(self):
         self.implementation_tasks()
-        self.replace("implementation-plan.md", "[TASK-001 Export](#task-001)",
+        self.replace("work-breakdown.md", "[TASK-001 Export](#task-001)",
                      "[TASK-001 Export](#task-002)")
         self.assertRejected(self.validate("--implementation-plan"), "TASK-001")
 
@@ -177,12 +177,12 @@ This nested fence is part of the example, not the contract.
         self.assertAccepted(self.validate("--implementation-plan"))
 
     def test_viable_option_requires_its_id_and_description(self):
-        self.replace("evidence/council-review.md", "| OPT-001 | Stream local CSV | VIABLE |",
+        self.replace("evidence/council-findings.md", "| OPT-001 | Stream local CSV | VIABLE |",
                      "| | | VIABLE |")
         self.assertRejected(self.validate(), "OPT")
 
     def test_option_ids_are_unique(self):
-        self.replace("evidence/council-review.md", "| OPT-001 | Stream local CSV | VIABLE |",
+        self.replace("evidence/council-findings.md", "| OPT-001 | Stream local CSV | VIABLE |",
                      "| OPT-001 | Stream local CSV | VIABLE |\n"
                      "| OPT-001 | Buffer the CSV output | VIABLE |")
         self.assertRejected(self.validate(), "OPT-001")
@@ -203,7 +203,7 @@ This nested fence is part of the example, not the contract.
         with zipfile.ZipFile(archive, "w") as output:
             for path in self.package.glob("*.md"):
                 output.write(path, path.name)
-            output.write(self.council, "evidence/council-review.md")
+            output.write(self.council, "evidence/council-findings.md")
         self.link_evidence(archive.name)
         self.assertRejected(self.validate(), "package-snapshot.zip")
 
@@ -217,7 +217,7 @@ This nested fence is part of the example, not the contract.
         self.assertAccepted(self.validate())
 
     def test_council_copy_cannot_be_disguised_as_an_independent_approval(self):
-        copy = self.package / 'evidence/council-review-r1.md'
+        copy = self.package / 'evidence/council-findings-r1.md'
         copy.write_text(self.council.read_text())
         set_meta(copy, status='APPROVED', approved_by='synthetic-owner', approved_at=STAMP)
         self.link_evidence(copy.name)

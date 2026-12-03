@@ -12,12 +12,18 @@ artifact_language: "{{USER_LANGUAGE}}"
 updated_at: "{{YYYY-MM-DD}}"
 ---
 
-# Устав фичи
+# Цель и пользовательские сценарии
 
-<!-- AC:CLASSIFICATION -->
-| Уровень / контекст | Основание и жёсткие триггеры | Выбранные роли | Дополнительные основания | Итог |
-|---|---|---|---|---|
-| {{LEVEL}} / {{CONTEXT}} | {{RATIONALE_AND_TRIGGERS}} | {{ROLE_IDS}} | {{EVIDENCE_OR_NONE}} | {{PASS|REWORK|BLOCKED}} |
+## Пользовательский путь
+
+{{ACTOR_GOAL_TRIGGER_AND_VISIBLE_SUCCESS}}
+
+| Шаг / функция | Действие пользователя | Ответ системы и следующий шаг |
+|---|---|---|
+| {{ACTION_AND_OBJECT}} | {{USER_STEP}} | {{VISIBLE_RESULT}} |
+
+Назови шаг так, как его сформулировал бы пользователь: «Отправить сообщение»,
+«Загрузить документ». Свяжи шаги в сценарий и покажи результат каждого действия.
 
 ## Задача и результат
 
@@ -28,7 +34,11 @@ updated_at: "{{YYYY-MM-DD}}"
 
 ## Сценарий SCN-001: {{NAME}}
 
-{{TRIGGER_STEPS_AND_OBSERVABLE_OUTCOME}}
+{{ACTOR_TRIGGER_RELEVANT_JOURNEY_STEPS_ALTERNATE_PATH_AND_OBSERVABLE_OUTCOME}}
+
+## Пользовательские интерфейсы
+
+{{WHEN_PRESENT_ENTRY_POINT_CONTROLS_VISIBLE_STATES_ERROR_AND_RECOVERY_BY_STEP_OTHERWISE_OMIT_SECTION}}
 
 ## Границы фичи
 
@@ -43,13 +53,21 @@ updated_at: "{{YYYY-MM-DD}}"
 | {{STATEMENT_AND_SOURCE}} | {{TYPE}} | {{NEED_AND_SCOPE}} | {{CONFIRMED_OR_OPEN}} |
 
 Требования, ожидания качества, риски и допущения ведутся в
-[requirements.md](requirements.md), а не повторяются здесь.
+[Требования, риски и допущения](requirements-and-risks.md), а не повторяются здесь.
 
 ## Открытые вопросы и готовность
 
 | ID | Вопрос / влияние | Владелец / срок | Статус |
 |---|---|---|---|
-| Q-001 | {{QUESTION_AND_IMPACT}} | {{OWNER_AND_DUE}} | {{OPEN|ASSUMED|CLOSED|BLOCKING}} |
+| Q-001 | {{ONE_CHOICE_CONCRETE_CASE_RECOMMENDATION_AND_IMPACT}} | {{OWNER_AND_DUE}} | {{OPEN|ASSUMED|CLOSED|BLOCKING}} |
 
 - Готовность / заблокированная работа: `{{READY|READY_WITH_ASSUMPTIONS|BLOCKED}}` / {{SCOPE_OR_NONE}}
 - Следующая стадия: {{STAGE}}
+
+## Классификация
+
+<!-- AC:CLASSIFICATION -->
+
+| Уровень / контекст | Основание и жёсткие триггеры | Выбранные роли | Дополнительные основания | Итог |
+|---|---|---|---|---|
+| {{LEVEL}} / {{CONTEXT}} | {{RATIONALE_AND_TRIGGERS}} | {{ROLE_IDS}} | {{EVIDENCE_OR_NONE}} | {{PASS|REWORK|BLOCKED}} |

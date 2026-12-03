@@ -1,6 +1,6 @@
 ---
 feature: "{{FEATURE_NAME}}"
-package_format: sectioned-v1
+package_format: sectioned-v2
 slug: "{{FEATURE_SLUG}}"
 council_recommendation: "{{ACCEPTED|ACCEPTED_WITH_CONDITIONS|REWORK_REQUIRED|REJECTED|BLOCKED|ESCALATED}}"
 design_maturity: "{{DESIGN_CANDIDATE|EVIDENCE_AUTHORIZED|IMPLEMENTATION_READY|NOT_READY}}"
@@ -17,28 +17,22 @@ artifact_language: "{{USER_LANGUAGE}}"
 
 <!-- AC:README:summary -->
 
-**{{PLAIN_LANGUAGE_RECOMMENDATION_AND_READINESS}}**
+## Что делаем и зачем
 
-## Решение
+{{USER_PROBLEM_AND_ONE_SCENARIO_FROM_ACTION_TO_OBSERVABLE_RESULT}}
 
-{{GOAL_SELECTED_APPROACH_AND_DECISIVE_TRADEOFF_IN_THREE_TO_FIVE_SENTENCES}}
+## Что предлагаем
 
-- Ближайшая альтернатива: {{OPTION_AND_WHY_NOT_SELECTED}}
-- Архитектура: [целевое решение](target-architecture.md)
-- Проверено: {{VERIFIED_SCOPE_WITH_LINKS}}
-- Не проверено: {{MATERIAL_EVIDENCE_GAPS_OR_NONE}}
+{{PROPOSED_BEHAVIOR_AND_WHY_THIS_APPROACH_FITS}}
 
-## Условия и риски
+{{WHAT_IS_VERIFIED_AND_MATERIAL_LIMITS_IN_TERMS_OF_USER_IMPACT}}
 
-| ID | Условие или риск | Последствие | Владелец / следующий шаг |
-|---|---|---|---|
-| {{ID_OR_NONE}} | {{MATERIAL_ITEM}} | {{CONSEQUENCE}} | {{OWNER_AND_ACTION_OR_LINK}} |
+## Что нужно решить тебе
 
-## Решение человека
-
-{{ONE_CONCRETE_DECISION_OR_NEXT_ACTION_WITH_CONSEQUENCES}}
+{{FOR_EACH_OPEN_OWNER_CHOICE_GIVE_A_CONCRETE_CASE_RECOMMENDATION_AND_CONSEQUENCES_OR_STATE_NO_OPEN_QUESTIONS}}
 
 <!-- AC:HUMAN_REVIEW -->
+
 | Дата / кто | Ревизия | Решение и условия | Источник |
 |---|---|---|---|
 | {{DATE_AND_OWNER_OR_PENDING}} | {{REVISION}} | {{ACTUAL_DECISION_OR_PENDING}} | {{MESSAGE_OR_LINK_OR_PENDING}} |
@@ -49,35 +43,25 @@ artifact_language: "{{USER_LANGUAGE}}"
 
 <!-- AC:README:reading -->
 
-Для решения владельцу достаточно разделов выше. Остальные документы нужны для
-адресного технического ревью и реализации.
-
 <!-- AC:README:documents -->
 
-- Требования и риски: [requirements.md](requirements.md).
-- Целевая архитектура: [target-architecture.md](target-architecture.md).
-- Поставка и проверки: [delivery-plan.md](delivery-plan.md).
-- Исходные данные: [feature-charter.md](feature-charter.md), {{CURRENT_SYSTEM_OR_SYSTEM_CONTEXT_LINK}}.
-- Основания и выводы совета: [Council Review](evidence/council-review.md).
+- [Цель и пользовательские сценарии](user-scenarios.md)
+- {{CURRENT_SYSTEM_OR_SYSTEM_CONTEXT_LINK}}
+- [Требования, риски и допущения](requirements-and-risks.md)
+- [Архитектура решения](solution-architecture.md)
+- [План запуска и приёмки](rollout-and-acceptance.md)
+- [Выводы архитектурного комитета](evidence/council-findings.md)
 
 <!-- AC:README:adrs -->
 
-ADR создаются только для решений с самостоятельным жизненным циклом; их нет,
-если всё нормативное решение помещается в целевую архитектуру и этот README.
-
 <!-- AC:README:interpretation -->
-
-Требования и целевая архитектура — нормативные источники; evidence хранит только
-основания текущего решения, а историю изменений — Git. Актуальность определяет
-ревизия, а не дата открытия файла.
 
 <!-- AC:README:next -->
 
-Ответь на вопрос из раздела «Решение человека» прямо в задаче.
-Агент запишет ответ в таблицу решения человека этого README.
+## Что готово к передаче
+
+{{HANDOFF_SCOPE_BASED_ON_ARBITER_AND_ACTUAL_REVIEW_VALIDATION_WITH_BLOCKERS_AND_OWNERS}}
 
 <!-- AC:README:implementation -->
 
-Утверждение архитектуры не запускает реализацию: нужна отдельная команда.
-При подготовке реализации создаётся `implementation-plan.md`; обычный
-дизайн-пакет его не содержит.
+{{ONE_DECISION_QUESTION_NAMING_THE_EXACT_SCOPE_OR_ALREADY_AUTHORIZED_NEXT_STEP}}

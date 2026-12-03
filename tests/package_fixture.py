@@ -171,10 +171,10 @@ def complete_compact_package(package, level="L2", context="greenfield", language
 |---|---|---|---|
 | Pending | r1 | Awaiting review | Current task |
 """,
-          package_format="sectioned-v1", council_recommendation="ACCEPTED",
+          package_format="sectioned-v2", council_recommendation="ACCEPTED",
           human_review_status="AWAITING_HUMAN_REVIEW", design_maturity="IMPLEMENTATION_READY",
           implementation_start="NOT_REQUESTED", level=level)
-    write("feature-charter.md", """# Charter
+    write("user-scenarios.md", """# Charter
 <!-- AC:CLASSIFICATION -->
 | Level / context | Basis | Roles | Evidence | Gate |
 |---|---|---|---|---|
@@ -183,7 +183,7 @@ def complete_compact_package(package, level="L2", context="greenfield", language
 The user exports existing books to a local CSV file.
 """ % (level, context, ", ".join(roles)), level=level, context=context,
           selected_roles=roles, classification_basis_sha256="pending")
-    write("requirements.md", """# Requirements
+    write("requirements-and-risks.md", """# Requirements
 ## BR-001: Portable copy
 The user can read their books outside this application.
 ## FR-001: Local CSV export
@@ -191,8 +191,8 @@ Export title and author with correctly escaped CSV fields.
 <!-- AC:TRACEABILITY -->
 | Business | Requirement | Scenario | Architecture | Increment | Verification | Signal |
 |---|---|---|---|---|---|---|
-| BR-001 | BR-001 | SCN-001 | [Design](target-architecture.md) | INC-001 | VER-001 | SIG-001 |
-| BR-001 | FR-001 | SCN-001 | [Design](target-architecture.md) | INC-001 | VER-001 | SIG-001 |
+| BR-001 | BR-001 | SCN-001 | [Design](solution-architecture.md) | INC-001 | VER-001 | SIG-001 |
+| BR-001 | FR-001 | SCN-001 | [Design](solution-architecture.md) | INC-001 | VER-001 | SIG-001 |
 """)
     target = """# Target
 The local writer streams records to CSV.
@@ -203,7 +203,7 @@ The local writer streams records to CSV.
 %% ac_scope: Books
 %% ac_legend: Directed flow
 %% ac_revision: r1
-%% ac_normative: target-architecture.md
+%% ac_normative: solution-architecture.md
 flowchart LR
 Database --> CSV
 ```
@@ -214,13 +214,13 @@ Database --> CSV
 %% ac_scope: Books
 %% ac_legend: Directed flow
 %% ac_revision: r1
-%% ac_normative: target-architecture.md
+%% ac_normative: solution-architecture.md
 sequenceDiagram
 User->>Writer: Export
 ```
 """
-    write("target-architecture.md", target, status="CANDIDATE")
-    write("delivery-plan.md", """# Delivery and verification
+    write("solution-architecture.md", target, status="CANDIDATE")
+    write("rollout-and-acceptance.md", """# Delivery and verification
 ## INC-001: Export books
 The user receives a valid local CSV file.
 <!-- AC:VERIFICATIONS -->
@@ -233,7 +233,7 @@ The user receives a valid local CSV file.
 | SIG-001 | Completion message | User-visible | Success | Failure shown | Maintainer |
 """)
     if context == "brownfield":
-        write("current-system.md", """# Current
+        write("existing-system.md", """# Current
 <!-- AC:CODE_EVIDENCE -->
 | Claim | Path | Revision | Start | End |
 |---|---|---|---|---|
@@ -244,17 +244,17 @@ The user receives a valid local CSV file.
 %% ac_scope: Books
 %% ac_legend: Directed flow
 %% ac_revision: r1
-%% ac_normative: current-system.md
+%% ac_normative: existing-system.md
 flowchart LR
 Database --> Application
 ```
 """, code_evidence_status="NOT_APPLICABLE", code_evidence_reason="Synthetic context has no code claims")
     else:
-        write("system-context.md", "# Context\nThe local application and selected file form the boundary.")
+        write("system-boundaries.md", "# Context\nThe local application and selected file form the boundary.")
     runs, sections = [], []
     for index, role in enumerate(roles, 1):
         run_id, actor = f"RUN-{index:03}", f"actor-{index}"
-        link = f"[Review](council-review.md#run-{index:03})"
+        link = f"[Review](council-findings.md#run-{index:03})"
         runs.append(f"| {run_id} | 3 | {role} | {actor} | r1 | {link} | PASS | {STAMP} | {STAMP} |")
         sections.append(f'<a id="run-{index:03}"></a>\n### {run_id}\nNo blocking finding for the local export contract.')
     challenger = next((i for i, role in enumerate(roles, 1) if role == "solution_space_challenger"), None)
@@ -295,7 +295,7 @@ Coverage is sufficient for the selected level.
              "coverage_challenger_actor_id": f"actor-{challenger}" if challenger else "N/A",
              "coverage_input_revision": "r1" if challenger else "N/A",
              "package_validation_status": "PASS"}
-    write("evidence/council-review.md", review_body, **extra)
+    write("evidence/council-findings.md", review_body, **extra)
     result = run("record_classification.py", package)
     if result.returncode:
         raise RuntimeError(result.stderr)

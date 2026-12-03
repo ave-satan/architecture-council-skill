@@ -45,6 +45,42 @@ edits need the project's coding workflow, not a design exercise.
 
 ## Shared boundaries
 
+### Design decisions and task preparation
+
+- In both modes, group product requirements (user outcomes and domain rules)
+  separately from applicable engineering obligations (quality, compatibility,
+  operational guarantees and mandated technology) in the existing requirements
+  document or lightweight spec. Keep existing requirement IDs and provenance.
+  Record a framework or storage mechanism chosen by the author in the design
+  with its rationale. Record an explicitly mandated stack as a constraint.
+- Show how the application runs. Trace a representative scenario from its entry
+  point through application logic to the external effect. Identify where the
+  framework wires components together, who owns resources at startup/shutdown,
+  and where relevant data is stored, migrated and committed. In an existing
+  system, link the working path and describe the changes. Scale detail to impact.
+- In a task breakdown, label each task **Product** or **Technical** in the user's
+  language by its primary deliverable. A product task delivers an observable
+  scenario. Its scope includes the engineering work specific to that scenario.
+  Split out technical work when it delivers a separately verifiable capability
+  or prerequisite. Name the consuming scenario or task, the concrete change and
+  how to verify it. Use one delivery order with explicit dependencies.
+- Before handoff, walk the proposed first runnable slice from startup to its
+  observable result. Map each necessary new integration, database or framework
+  change to a task or an explicit step inside one. Link existing capabilities
+  where reused. Make uncovered implementation work visible in the plan.
+- When an unresolved product choice changes observable behavior and blocks a task,
+  ask the user in the current chat as soon as the choice becomes clear, before
+  finalizing the task breakdown. Give a concrete scenario and the consequence of
+  each plausible answer. Continue independent work. If the owner must decide
+  later, record the question and link it only to the affected work.
+- For each dependency, identify the input it supplies and when that input is
+  needed. If access to a target environment is needed only for end-to-end
+  acceptance, schedule that check when access is available. Keep development
+  with sufficient inputs available to start.
+- Give each acceptance criterion one home. Link to it from other task views.
+  Group environment and access checks that share a setup. Give a technical
+  unknown its own expected outcome when its answer changes the design.
+
 ### Writing style: ASD-STE100
 
 Apply ASD-STE100-style technical writing to user-facing output in every mode:

@@ -550,14 +550,14 @@ artifact_language: en
 This is the exact unrecoverable provider input required by the current decision.
 ''')
         self.assertRejected(self.validate(package=package), 'не связан из Council Review')
-        council = package / 'evidence/council-review.md'
+        council = package / 'evidence/council-findings.md'
         council.write_text(council.read_text() + '\n[Provider input](provider-prompt.md)\n')
         self.assertEqual(0, self.validate(package=package).returncode)
 
     def test_sectioned_validation_keeps_only_current_row(self):
         package = self.root / 'compact-validation-history'
         complete_compact_package(package)
-        council = package / 'evidence/council-review.md'
+        council = package / 'evidence/council-findings.md'
         council.write_text(council.read_text().replace(
             '| r1 | 0 | 0 | None | PASS |',
             '| r0 | 0 | 0 | None | PASS |\n| r1 | 0 | 0 | None | PASS |'))

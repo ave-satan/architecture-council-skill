@@ -1,7 +1,8 @@
 """Structural checks for the optional implementation task index."""
 import re
+from urllib.parse import parse_qs, urlsplit
 
-from package_contract import (LINK_RE, REQ_PATTERN, compact_package, frontmatter, heading_ids, linked_definition,
+from package_contract import (LINK_RE, REQ_PATTERN, artifact_path, compact_package, frontmatter, heading_ids, linked_definition,
                               resolve_link, table, text_at, useful, without_code)
 
 
@@ -10,9 +11,53 @@ def ids(value, pattern):
     return set(re.findall(r'\b' + pattern + r'\b', labels))
 
 
+def tasknotes_destination(raw):
+    """Return the vault and note addressed by an Obsidian open URI."""
+    try:
+        uri = urlsplit(raw.strip('<>'))
+        query = parse_qs(uri.query, keep_blank_values=True, strict_parsing=True)
+    except ValueError:
+        return None
+    if (uri.scheme != 'obsidian' or uri.netloc != 'open' or uri.path or uri.fragment
+            or set(query) != {'vault', 'file'}):
+        return None
+    if any(len(values) != 1 or not values[0].strip() for values in query.values()):
+        return None
+    file = query['file'][0].removesuffix('.md')
+    if any(part in {'', '.', '..'} for part in file.split('/')):
+        return None
+    return query['vault'][0], file
+
+
+def check_tasknotes_index(text, report):
+    tasks, notes, vaults = set(), set(), set()
+    rows = table(text, 'AC:IMPLEMENTATION_TASKS')
+    if not rows:
+        report.error('TaskNotes: индекс не содержит ссылок на карточки')
+    for row in rows:
+        link = re.fullmatch(r'\[(TASK-\d{3,})\]\((<[^>]+>|[^)]+)\)', row[0]) if len(row) == 1 else None
+        if not link:
+            report.error('TaskNotes: строка индекса должна содержать только ссылку с TASK ID')
+            continue
+        tid, raw = link.groups()
+        note = tasknotes_destination(raw)
+        if note is None:
+            report.error(f'{tid}: нужна ссылка obsidian://open с vault и file')
+            continue
+        if tid in tasks or note in notes:
+            report.error(f'{tid}: повторный ID или ссылка на карточку TaskNotes')
+        tasks.add(tid)
+        notes.add(note)
+        vaults.add(note[0])
+    if len(vaults) > 1:
+        report.error('TaskNotes: карточки индекса относятся к разным vault')
+    report.warn('TaskNotes: локально проверяется только индекс. Существование и содержание карточек, '
+                'покрытие, зависимости, статусы и evidence требуют проверки через проектное подключение tasknotes.')
+
+
 def check_implementation_plan(package, report, required=False, draft=False, template=False):
     compact = compact_package(package)
-    path = package / ('implementation-plan.md' if compact else 'implementation-tasks.md')
+    path = artifact_path(package, 'work-breakdown.md') if compact else package / 'implementation-tasks.md'
     handoff = package / 'implementation-handoff.md'
     if not path.is_file():
         if required:
@@ -30,13 +75,20 @@ def check_implementation_plan(package, report, required=False, draft=False, temp
     meta = frontmatter(text)
     if not useful(meta.get('code_revision', '')):
         report.error('Implementation plan: отсутствует code_revision')
+    source = meta.get('task_source', 'markdown')
+    if source == 'tasknotes':
+        check_tasknotes_index(text, report)
+        return
+    if source != 'markdown':
+        report.error(f'Implementation plan: неизвестный task_source {source!r}')
+        return
     for card in (package / 'implementation').rglob('*.md'):
         card_meta = frontmatter(card.read_text())
         for key in ('architecture_revision', 'artifact_language'):
             if card_meta.get(key) != meta.get(key):
                 report.error(f'{card.name}: не совпадает {key} индекса задач')
-    requirements = heading_ids(text_at(package, 'requirements.md'), REQ_PATTERN)
-    increments = heading_ids(text_at(package, 'delivery-plan.md'), r'INC-\d{3,}')
+    requirements = heading_ids(text_at(package, 'requirements-and-risks.md'), REQ_PATTERN)
+    increments = heading_ids(text_at(package, 'rollout-and-acceptance.md'), r'INC-\d{3,}')
     verifications = {r[0] for r in table(text_at(package, 'verification-plan.md'), 'AC:VERIFICATIONS') if r}
     tasks, covered_req, covered_inc = {}, set(), set()
     for row in table(text, 'AC:IMPLEMENTATION_TASKS'):

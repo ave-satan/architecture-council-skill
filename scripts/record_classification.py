@@ -20,7 +20,7 @@ def main():
     roles = selected_roles(package)
     if mandatory_roles(level, context) - roles:
         parser.error("В ledger отсутствуют обязательные роли нового профиля")
-    if not all((package / name).is_file() for name in ("feature-charter.md", "requirements.md", "current-system.md" if context == "brownfield" else "system-context.md")):
+    if not all(artifact_path(package, name).is_file() for name in ("user-scenarios.md", "requirements-and-risks.md", "existing-system.md" if context == "brownfield" else "system-boundaries.md")):
         parser.error("Отсутствуют входы классификации")
     import json
     values = {"classification_basis_sha256": classification_digest(package), "selected_roles": json.dumps(sorted(roles))}

@@ -112,9 +112,9 @@ def substitute_known_values(
     roles: list[str],
 ) -> None:
     context_link = (
-        "[Current System Dossier](current-system.md)"
+        "[Как устроена текущая система](existing-system.md)"
         if context == "brownfield"
-        else "[System Context](system-context.md)"
+        else "[Границы и окружение новой системы](system-boundaries.md)"
     )
     replacements = {
         "{{FEATURE_NAME}}": feature,
@@ -135,7 +135,7 @@ def substitute_known_values(
         for old, new in replacements.items():
             text = text.replace('"' + old + '"', json.dumps(new, ensure_ascii=False))
             text = text.replace(old, new)
-        if path.name in {"feature-charter.md", "council-review.md"}:
+        if path.name in {"user-scenarios.md", "council-findings.md"}:
             text = re.sub(
                 r'^selected_roles:\s*\[.*?\]\s*$',
                 f"selected_roles: [{role_list}]",

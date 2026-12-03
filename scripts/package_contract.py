@@ -21,12 +21,23 @@ HUMAN_STATUSES = {"AWAITING_HUMAN_REVIEW", "CHANGES_REQUESTED", "APPROVED", "REJ
 MATURITIES = {"DESIGN_CANDIDATE", "EVIDENCE_AUTHORIZED", "IMPLEMENTATION_READY", "NOT_READY"}
 README_MARKERS = ("summary", "overview", "reading", "documents", "adrs", "interpretation", "next", "implementation")
 REQ_PATTERN = r"(?:BR|FR|QA(?:-[A-Z]+)?|INV|CON|TR)-\d{3,}"
+PRE_V2_NAMES = {
+    "user-scenarios.md": "feature-charter.md",
+    "requirements-and-risks.md": "requirements.md",
+    "existing-system.md": "current-system.md",
+    "system-boundaries.md": "system-context.md",
+    "solution-architecture.md": "target-architecture.md",
+    "rollout-and-acceptance.md": "delivery-plan.md",
+    "work-breakdown.md": "implementation-plan.md",
+    "evidence/council-findings.md": "evidence/council-review.md",
+}
+SECTIONED_FORMATS = {"sectioned-v1", "sectioned-v2"}
 COMPACT_ALIASES = {
-    "feature-classification.md": "feature-charter.md",
-    "verification-plan.md": "delivery-plan.md",
-    "process-ledger.md": "evidence/council-review.md",
-    "evidence/architecture-options.md": "evidence/council-review.md",
-    "evidence/package-validation.md": "evidence/council-review.md",
+    "feature-classification.md": "user-scenarios.md",
+    "verification-plan.md": "rollout-and-acceptance.md",
+    "process-ledger.md": "evidence/council-findings.md",
+    "evidence/architecture-options.md": "evidence/council-findings.md",
+    "evidence/package-validation.md": "evidence/council-findings.md",
     "human-review.md": "README.md",
 }
 
@@ -50,14 +61,21 @@ def frontmatter(text: str) -> dict[str, str]:
     return result
 
 
-def compact_package(package: Path) -> bool:
+def package_format(package: Path) -> str:
     path = package / "README.md"
-    return path.is_file() and frontmatter(path.read_text(encoding="utf-8")).get("package_format") == "sectioned-v1"
+    return frontmatter(path.read_text(encoding="utf-8")).get("package_format", "") if path.is_file() else ""
+
+
+def compact_package(package: Path) -> bool:
+    return package_format(package) in SECTIONED_FORMATS
 
 
 def artifact_path(package: Path, name: str) -> Path:
-    if compact_package(package):
+    layout = package_format(package)
+    if layout in SECTIONED_FORMATS:
         name = COMPACT_ALIASES.get(name, name)
+    if layout != "sectioned-v2":
+        name = PRE_V2_NAMES.get(name, name)
     return package / name
 
 
@@ -292,7 +310,9 @@ def is_na(value: str) -> bool:
 
 
 def check_traceability(package, report, template_mode=False):
-    req_text = text_at(package, "requirements.md")
+    requirements_path = artifact_path(package, "requirements-and-risks.md")
+    architecture_path = artifact_path(package, "solution-architecture.md")
+    req_text = text_at(package, "requirements-and-risks.md")
     if "<!-- AC:TRACEABILITY -->" not in without_code(req_text):
         report.error("Requirements: отсутствует marker AC:TRACEABILITY")
     if template_mode:
@@ -302,8 +322,8 @@ def check_traceability(package, report, template_mode=False):
         report.error("Requirements: отсутствуют определения требований")
     rows = table(req_text, "AC:TRACEABILITY")
     br_ids = {x for x in definitions if x.startswith("BR-")}
-    scenarios = heading_ids(text_at(package, "feature-charter.md"), r"SCN-\d{3,}")
-    increments = heading_ids(text_at(package, "delivery-plan.md"), r"INC-\d{3,}")
+    scenarios = heading_ids(text_at(package, "user-scenarios.md"), r"SCN-\d{3,}")
+    increments = heading_ids(text_at(package, "rollout-and-acceptance.md"), r"INC-\d{3,}")
     verification_text = text_at(package, "verification-plan.md")
     ver_rows = table(verification_text, "AC:VERIFICATIONS")
     ver_ids = {r[0] for r in ver_rows if r and re.fullmatch(r"VER-\d{3,}", r[0])}
@@ -319,10 +339,10 @@ def check_traceability(package, report, template_mode=False):
         linked_req = re.fullmatch(r'\[(' + REQ_PATTERN + r')\]\((<[^>]+>|[^)]+)\)', req)
         if linked_req:
             req = linked_req[1]
-            destination, _, _ = resolve_link(package / 'requirements.md', linked_req[2])
-            if destination != (package / 'requirements.md').resolve():
-                report.error(f'Traceability {req}: Requirement link должен вести в requirements.md')
-            elif not linked_definition(package / 'requirements.md', linked_req[2], req, REQ_PATTERN):
+            destination, _, _ = resolve_link(requirements_path, linked_req[2])
+            if destination != requirements_path.resolve():
+                report.error(f'Traceability {req}: Requirement link должен вести в {requirements_path.name}')
+            elif not linked_definition(requirements_path, linked_req[2], req, REQ_PATTERN):
                 report.error(f'Traceability {req}: ссылка не ведёт на определение этого требования')
         observed.add(req)
         if req not in definitions:
@@ -344,15 +364,15 @@ def check_traceability(package, report, template_mode=False):
             if not links and (not ids or ids - adrs):
                 report.error(f"Traceability {req}: отсутствует разрешимая архитектура/ADR")
             for link in links:
-                path, _, _ = resolve_link(package / "requirements.md", link)
-                if path != (package / "target-architecture.md").resolve() and path.parent != (package / "adr").resolve():
+                path, _, _ = resolve_link(requirements_path, link)
+                if path != architecture_path.resolve() and path.parent != (package / "adr").resolve():
                     report.error(f"Traceability {req}: architecture link должен вести к Target или ADR")
                 if path.parent == (package / "adr").resolve() and path.is_file():
                     adr_meta = frontmatter(path.read_text())
                     current_revision = frontmatter(text_at(package, "README.md")).get("architecture_revision")
                     if adr_meta.get("status") in {"SUPERSEDED", "REJECTED"} or adr_meta.get("architecture_revision") != current_revision:
                         report.error(f"Traceability {req}: ссылка ведёт к неактуальному ADR")
-                for error in link_errors(package / "requirements.md", link):
+                for error in link_errors(requirements_path, link):
                     report.error(error)
         if not is_na(ver):
             for vid in re.findall(r"\bVER-\d{3,}\b", ver):
@@ -670,8 +690,9 @@ def archive_contains_package(path, report):
     for name in names:
         member = PurePosixPath(name.replace('\\', '/'))
         directories[str(member.parent)].add(member.name)
-    core = {'README.md', 'feature-charter.md', 'requirements.md', 'target-architecture.md', 'delivery-plan.md'}
-    return any(core <= files for files in directories.values())
+    core = {'README.md', 'user-scenarios.md', 'requirements-and-risks.md', 'solution-architecture.md', 'rollout-and-acceptance.md'}
+    old_core = {PRE_V2_NAMES.get(name, name) for name in core}
+    return any(core <= files or old_core <= files for files in directories.values())
 
 
 def check_evidence_hygiene(package, report, template_mode=False):
@@ -679,7 +700,7 @@ def check_evidence_hygiene(package, report, template_mode=False):
     if template_mode or not compact_package(package):
         return
     evidence = package / "evidence"
-    council = evidence / "council-review.md"
+    council = artifact_path(package, "evidence/council-findings.md")
     linked = set()
     if council.is_file():
         for raw in LINK_RE.findall(without_code(council.read_text(encoding="utf-8"))):
@@ -705,7 +726,7 @@ def check_evidence_hygiene(package, report, template_mode=False):
         meta = frontmatter(text)
         approval = meta.get('status') == 'APPROVED' and useful(meta.get('approved_by', '')) and useful(meta.get('approved_at', ''))
         council_copy = 'selected_roles' in meta or bool(table(text, 'AC:ROLE_RUNS'))
-        if name.startswith("council-review") and (not approval or council_copy):
+        if name.startswith(("council-review", "council-findings")) and (not approval or council_copy):
             report.error(f"{path.relative_to(package)}: versioned-копии Council Review запрещены")
             continue
         if meta.get("status") == "SUPERSEDED":
@@ -717,13 +738,13 @@ def check_evidence_hygiene(package, report, template_mode=False):
 
 def classification_digest(package):
     digest = hashlib.sha256()
-    for name in ("feature-charter.md", "requirements.md", "current-system.md", "system-context.md"):
-        path = package / name
+    for name in ("user-scenarios.md", "requirements-and-risks.md", "existing-system.md", "system-boundaries.md"):
+        path = artifact_path(package, name)
         if path.is_file():
             raw = path.read_bytes()
-            if compact_package(package) and name == "feature-charter.md":
+            if compact_package(package) and name == "user-scenarios.md":
                 raw = re.sub(rb"^classification_basis_sha256:.*$", b"classification_basis_sha256:", raw, flags=re.M)
-            digest.update(name.encode() + b"\0" + raw + b"\0")
+            digest.update(path.name.encode() + b"\0" + raw + b"\0")
     return digest.hexdigest()
 
 
@@ -817,18 +838,19 @@ def check_diagrams(package, report, allow_missing_render=False, context="greenfi
         if ref and not PLACEHOLDER_RE.search(ref):
             for error in link_errors(path, ref):
                 report.error(f"{location}: {error}")
-    required = [("target-architecture.md", "target-container", "diagrams/target/container-view.mmd"),
-                ("target-architecture.md", "key-flow", "diagrams/target/key-flow-sequence.mmd")]
+    required = [("solution-architecture.md", "target-container", "diagrams/target/container-view.mmd"),
+                ("solution-architecture.md", "key-flow", "diagrams/target/key-flow-sequence.mmd")]
     if context == "brownfield":
-        required.append(("current-system.md", "current-container", "diagrams/current/container-view.mmd"))
+        required.append(("existing-system.md", "current-container", "diagrams/current/container-view.mmd"))
     for document, identifier, legacy in required if level in {'L2', 'L3'} else []:
+        document = artifact_path(package, document).name
         if (document, identifier) not in found and not (package / legacy).is_file():
             report.error(f"{document}: отсутствует обязательная схема {identifier}")
 
 
 def check_evidence_locations(package, context, report):
-    current = frontmatter(text_at(package, "current-system.md"))
-    for path in [package / "current-system.md", *(package / "evidence").rglob("*.md")]:
+    current = frontmatter(text_at(package, "existing-system.md"))
+    for path in [artifact_path(package, "existing-system.md"), *(package / "evidence").rglob("*.md")]:
         if not path.is_file():
             continue
         text = path.read_text()
