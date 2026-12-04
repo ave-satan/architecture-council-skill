@@ -126,5 +126,3 @@ validation:
     - artifact_language
     - inline_diagram_metadata
     - current_validation_evidence
-  design_run_required_value:
-    implementation_start: NOT_REQUESTED

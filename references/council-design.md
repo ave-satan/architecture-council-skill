@@ -205,7 +205,7 @@ the Council recommendation and what the answer changes. The owner must be able
 to answer from the README alone. Assign environment checks to their actual owner.
 End with the precise scope recommended for handoff, its blockers and one request
 for the decision needed now. If rework is needed, specify what must change. If
-the user already decided, record their answer and give the authorized next step.
+the user already decided, record their architectural decision. Track implementation tasks in their task system.
 
 Use the root `README.md` as the single current decision, default human reading
 surface, and compact package index. Aim for 200–350 words for its decision
@@ -362,7 +362,6 @@ End with a concise, self-contained summary in the user's language that states:
 - blockers, conditions, and evidence gaps;
 - that `human_review_status` is `AWAITING_HUMAN_REVIEW` unless a human has
   explicitly reviewed this revision;
-- that `implementation_start` remains `NOT_REQUESTED`;
 - the concrete decision or next action relevant now; implementation still
   requires an actual user command, not architecture approval alone. Preserve
   any already granted execution scope; do not request the same command again.

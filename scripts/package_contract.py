@@ -298,7 +298,7 @@ def check_readme(package, language, report, template_mode):
     meta = frontmatter(text)
     if meta.get("artifact_language") != language:
         report.error("README: artifact_language не совпадает с --language")
-    if meta.get("implementation_start") != "NOT_REQUESTED":
+    if meta.get("implementation_start", "NOT_REQUESTED") != "NOT_REQUESTED":
         report.error("README: implementation_start должен быть NOT_REQUESTED")
 
 
@@ -596,8 +596,8 @@ def check_status_consistency(package, report, template_mode):
                 report.error(f"{path.name}: не совпадает {key}")
         if path.name == "human-review.md" and meta.get("status") != readme.get("human_review_status"):
             report.error("human-review.md: не совпадает human review status")
-        requires_boundary = path.name in {"README.md", "final-decision.md", "implementation-handoff.md"} or (
-            path.name == "decision-brief.md" and "implementation_start" in meta
+        requires_boundary = path.name in {"final-decision.md", "implementation-handoff.md"} or (
+            path.name in {"README.md", "decision-brief.md"} and "implementation_start" in meta
         )
         if path.parent == package and requires_boundary and meta.get("implementation_start") != "NOT_REQUESTED":
             report.error(f"{path.name}: implementation_start должен быть NOT_REQUESTED")
