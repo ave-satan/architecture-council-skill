@@ -68,14 +68,19 @@ def check_implementation_plan(package, report, required=False, draft=False, temp
     if not compact and not handoff.is_file():
         report.error('Implementation plan: отсутствует implementation-handoff.md')
     text = path.read_text()
-    if without_code(text).count('<!-- AC:IMPLEMENTATION_TASKS -->') != 1:
+    meta = frontmatter(text)
+    source = meta.get('task_source', 'markdown')
+    markers = without_code(text).count('<!-- AC:IMPLEMENTATION_TASKS -->')
+    if compact and source == 'tasknotes' and markers == 0:
+        report.warn('TaskNotes: задачи ведутся во внешнем хранилище. Содержание карточек, статусы, '
+                    'покрытие и зависимости требуют проверки через проектное подключение tasknotes.')
+        return
+    if markers != 1:
         report.error('Implementation plan: нужен один AC:IMPLEMENTATION_TASKS')
     if template or draft:
         return
-    meta = frontmatter(text)
     if not useful(meta.get('code_revision', '')):
         report.error('Implementation plan: отсутствует code_revision')
-    source = meta.get('task_source', 'markdown')
     if source == 'tasknotes':
         check_tasknotes_index(text, report)
         return

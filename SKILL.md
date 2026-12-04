@@ -30,6 +30,8 @@ package and must not inherit its roles, gates or document set.
   [package contract](references/package-contract.md). Reuse the existing artifact,
   not a new package or a repeat Council.
 
+When preparing or updating tasks, use [TaskNotes](references/tasknotes.md) if the user selected it or the project already uses it for this feature. In that case the cards are the only task record. Skip the Markdown task output and its local plan check in either design mode. Otherwise follow the Markdown workflow.
+
 Do not select by lines of code or the word “small” alone. A material change to
 money movement, authorization boundaries, regulated/organizationally critical
 sensitive-data processing, critical public contracts, or data-loss/recovery

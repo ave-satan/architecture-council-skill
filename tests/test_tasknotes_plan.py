@@ -1,4 +1,4 @@
-"""Exercise the TaskNotes reference-only plan through the package CLI."""
+"""Exercise TaskNotes project notes and older task indexes through the package CLI."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,9 +26,27 @@ task_source: tasknotes
 | Task |
 |---|
 """ + rows)
+        return self.review()
+
+    def review(self, *args):
         return run("validate_package.py", self.package, "--level", "L2", "--context",
                    "greenfield", "--language", "en", "--allow-missing-render",
-                   "--implementation-plan")
+                   "--implementation-plan", *args)
+
+    def test_project_note_and_markdown_plan_have_different_requirements(self):
+        note = self.package / "work-breakdown.md"
+        for source in ("tasknotes", "markdown"):
+            note.write_text(f"---\narchitecture_revision: r1\nartifact_language: en\n"
+                            f"task_source: {source}\n---\n# Export project\n")
+            for phase in ("draft", "review"):
+                with self.subTest(source=source, phase=phase):
+                    result = self.review("--phase", phase)
+                    if source == "tasknotes":
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                        self.assertIn("[WARN] TaskNotes", result.stdout)
+                    else:
+                        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                        self.assertIn("нужен один AC:IMPLEMENTATION_TASKS", result.stdout)
 
     def test_external_index_needs_no_local_cards_and_reports_verification_limit(self):
         result = self.validate("| [TASK-001](obsidian://open?vault=Product&file=Tasks%2FExport.md) |\n")
