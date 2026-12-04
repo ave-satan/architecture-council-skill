@@ -790,7 +790,14 @@ def mermaid_blocks(text):
 
 
 def check_diagrams(package, report, allow_missing_render=False, context="greenfield", level="L2"):
-    revision = frontmatter(text_at(package, "README.md")).get("architecture_revision")
+    readme = frontmatter(text_at(package, "README.md"))
+    revision = readme.get("architecture_revision")
+    per_scenario = readme.get("scenario_diagrams") == "per-scenario"
+    target = artifact_path(package, "solution-architecture.md")
+    expected_flows = set()
+    if per_scenario:
+        scenarios = heading_ids(text_at(package, "user-scenarios.md"), r"SCN-\d{3,}")
+        expected_flows = {scenario.lower() + "-flow" for scenario in scenarios}
     compact = compact_package(package)
     sources = [(path, 0, path.read_text(), True) for path in package.glob("diagrams/**/*.mmd")]
     for path in package.rglob("*.md"):
@@ -830,6 +837,11 @@ def check_diagrams(package, report, allow_missing_render=False, context="greenfi
             seen.add(key)
             if not historical:
                 found.add(key)
+            if per_scenario and path == target and re.fullmatch(r"scn-\d{3,}-flow", fields["id"]):
+                if fields["id"] not in expected_flows:
+                    report.error(f"{location}: у схемы {fields['id']} нет сценария в уставе")
+                if fields.get("state") != "target" or content[:1] != ["sequenceDiagram"]:
+                    report.error(f"{location}: {fields['id']} требует sequenceDiagram с ac_state: target")
         if historical and not useful(expected_revision or ''):
             report.error(f'{location}: историческая схема требует architecture_revision документа')
         if expected_revision and fields.get("revision") and not PLACEHOLDER_RE.search(expected_revision) and fields["revision"] != expected_revision:
@@ -838,8 +850,12 @@ def check_diagrams(package, report, allow_missing_render=False, context="greenfi
         if ref and not PLACEHOLDER_RE.search(ref):
             for error in link_errors(path, ref):
                 report.error(f"{location}: {error}")
-    required = [("solution-architecture.md", "target-container", "diagrams/target/container-view.mmd"),
-                ("solution-architecture.md", "key-flow", "diagrams/target/key-flow-sequence.mmd")]
+    for identifier in sorted(expected_flows):
+        if (target.name, identifier) not in found:
+            report.error(f"{target.name}: отсутствует обязательная схема {identifier}")
+    required = [("solution-architecture.md", "target-container", "diagrams/target/container-view.mmd")]
+    if not per_scenario:
+        required.append(("solution-architecture.md", "key-flow", "diagrams/target/key-flow-sequence.mmd"))
     if context == "brownfield":
         required.append(("existing-system.md", "current-container", "diagrams/current/container-view.mmd"))
     for document, identifier, legacy in required if level in {'L2', 'L3'} else []:

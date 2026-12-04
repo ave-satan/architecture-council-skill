@@ -79,9 +79,9 @@ scope и evidence в истории; выделенному остатку на�
 
 ## Контракт таблицы Markdown
 
-После `AC:IMPLEMENTATION_TASKS` идёт одна таблица с девятью колонками в порядке
-шаблона: Task, Increment, Requirements, Dependencies, Status, Blocker,
-Acceptance, Verification, Evidence. В Task — Markdown-ссылка с единственным
+После `AC:IMPLEMENTATION_TASKS` идёт одна таблица с десятью колонками в порядке
+шаблона: Task, Type, Increment, Requirements, Dependencies, Status, Blocker,
+Acceptance, Verification, Evidence. Во второй колонке укажи тип. В `task_type_labels` перечисли через запятую два значения на языке пакета: сначала продуктовый тип, затем технический. Для русского это «Продуктовая, Техническая», для английского — «Product, Technical». Старые таблицы без этого поля по-прежнему читаются в девятиколоночном формате. В Task — Markdown-ссылка с единственным
 TASK-### в подписи на карточку с названием, scope и необходимыми входами.
 Ссылка ведёт к заголовку карточки именно этого TASK ID; явный HTML-якорь
 непосредственно перед заголовком допустим. Ссылка на чужую карточку или общий

@@ -96,10 +96,21 @@ def check_implementation_plan(package, report, required=False, draft=False, temp
     increments = heading_ids(text_at(package, 'rollout-and-acceptance.md'), r'INC-\d{3,}')
     verifications = {r[0] for r in table(text_at(package, 'verification-plan.md'), 'AC:VERIFICATIONS') if r}
     tasks, covered_req, covered_inc = {}, set(), set()
+    typed = 'task_type_labels' in meta
+    columns = 10 if typed else 9
+    if typed:
+        labels = [value.strip() for value in meta['task_type_labels'].split(',')]
+        language = meta.get('artifact_language', '').lower().split('-')[0]
+        standard = {'ru': ['Продуктовая', 'Техническая'], 'en': ['Product', 'Technical']}
+        if (len(labels) != 2 or not all(labels) or len(set(labels)) != 2
+                or language in standard and labels != standard[language]):
+            report.error('Implementation plan: task_type_labels требует два типа задач на языке пакета')
     for row in table(text, 'AC:IMPLEMENTATION_TASKS'):
-        if len(row) != 9:
-            report.error('Implementation plan: ожидается 9 колонок')
+        if len(row) != columns:
+            report.error(f'Implementation plan: ожидается {columns} колонок')
             continue
+        if typed and row.pop(1) not in labels:
+            report.error(f'Implementation plan: неверный тип задачи в {row[0]}')
         task, inc, req, deps, status, blocker, acceptance, verification, evidence = row
         task_ids = ids(task, r'TASK-\d{3,}')
         if len(task_ids) != 1 or not LINK_RE.search(task):

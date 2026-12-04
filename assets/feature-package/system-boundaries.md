@@ -53,9 +53,9 @@ observed_at: "{{YYYY-MM-DD}}"
 
 ## Неизвестные
 
-| ID | Тип | Неизвестное | Влияние | Следующее действие | Владелец |
-|---|---|---|---|---|---|
-| Q-001 | {{discoverable/assumable/blocking}} | {{UNKNOWN}} | {{IMPACT}} | {{ACTION}} | {{OWNER}} |
+| ID | Тип | Неизвестное | Ответ | Влияние | Следующее действие | Владелец |
+|---|---|---|---|---|---|---|
+| Q-001 | {{discoverable/assumable/blocking}} | {{UNKNOWN}} | | {{IMPACT}} | {{ACTION}} | {{OWNER}} |
 
 ## Итог определения контекста
 

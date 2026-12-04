@@ -165,6 +165,21 @@ Implement the existing CSV contract; exclude import. Read the linked requirement
 ''')
         return p
 
+    def test_typed_task_table(self):
+        plan = self.implementation_tasks()
+        source = plan.read_text().replace('code_revision:', 'task_type_labels: "Product, Technical"\ncode_revision:')
+        source = source.replace('| Task | Increment', '| Task | Type | Increment').replace('|---|\n', '|---|---|\n')
+        for label in ('Product', 'Technical', 'Other', ''):
+            with self.subTest(label=label):
+                plan.write_text(source.replace('](#task-001) |', f'](#task-001) | {label} |'))
+                result = self.validate('--implementation-plan')
+                if label in ('Product', 'Technical'):
+                    self.assertEqual(0, result.returncode, result.stdout)
+                else:
+                    self.assertRejected(result, 'неверный тип задачи')
+        plan.write_text(source)
+        self.assertRejected(self.validate('--implementation-plan'), 'ожидается 10 колонок')
+
     def test_implementation_plan_is_opt_in_and_complete_plan_passes(self):
         self.assertFalse((self.package / 'implementation-tasks.md').exists())
         self.assertEqual(0, self.validate().returncode)

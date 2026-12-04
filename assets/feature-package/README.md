@@ -1,6 +1,7 @@
 ---
 feature: "{{FEATURE_NAME}}"
 package_format: sectioned-v2
+scenario_diagrams: per-scenario
 slug: "{{FEATURE_SLUG}}"
 council_recommendation: "{{ACCEPTED|ACCEPTED_WITH_CONDITIONS|REWORK_REQUIRED|REJECTED|BLOCKED|ESCALATED}}"
 design_maturity: "{{DESIGN_CANDIDATE|EVIDENCE_AUTHORIZED|IMPLEMENTATION_READY|NOT_READY}}"
@@ -28,7 +29,9 @@ artifact_language: "{{USER_LANGUAGE}}"
 
 ## Что нужно решить тебе
 
-{{FOR_EACH_OPEN_OWNER_CHOICE_GIVE_A_CONCRETE_CASE_RECOMMENDATION_AND_CONSEQUENCES_OR_STATE_NO_OPEN_QUESTIONS}}
+| Вопрос владельцу | Рекомендация и последствия | Ответ |
+|---|---|---|
+| {{ONE_CONCRETE_OWNER_CHOICE}} | {{RECOMMENDATION_AND_IMPACT}} | |
 
 <!-- AC:HUMAN_REVIEW -->
 

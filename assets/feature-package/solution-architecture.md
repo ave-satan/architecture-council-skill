@@ -11,70 +11,85 @@ updated_at: "{{YYYY-MM-DD}}"
 
 # Архитектура решения
 
-- Цели / границы / исключения: {{BR_QA_IDS_AND_CHARTER_LINK}}
-- Ключевой механизм и границы: {{END_TO_END_SUMMARY}}
+{{SHORT_DESIGN_SUMMARY_RUNTIME_UNITS_STATE_OWNER_AND_KEY_DESIGN_CHOICE}}
+
+Границы решения и цели — {{LINK_TO_CHARTER_AND_RELEVANT_REQUIREMENTS}}.
+
+## Техническая архитектура
+
+Один самостоятельно запускаемый компонент приложения — один узел. Для одного приложения оставь `app`. Если API и обработчик фоновых задач запускаются отдельно, покажи `api` и `worker`. Фоновый обработчик внутри процесса входит в его узел. Добавь фактические внешние сервисы, отдельно работающие хранилища и брокеры. Подпиши связи протоколом или интерфейсом. Действия пользователя и шаги обработки покажи в следующей схеме.
 
 ```mermaid
 %% ac_id: target-container
 %% ac_state: target
 %% ac_purpose: обзор целевой архитектуры {{FEATURE_NAME}}
 %% ac_scope: {{SCOPE}}
-%% ac_legend: стрелка — обязательная связь
+%% ac_legend: стрелка показывает направление технического вызова или передачи данных
 %% ac_revision: {{REVISION}}
 %% ac_normative: solution-architecture.md
 flowchart LR
-    Actor["{{ACTOR}}"] -->|{{USER_ACTION}}| Entry
-    subgraph System["{{SYSTEM_BOUNDARY}}"]
-      Entry["{{ENTRY_COMPONENT}}"] -->|{{COMMAND}}| Core["{{DOMAIN_COMPONENT}}"]
-      Core -->|{{DATA_OPERATION}}| Store[("{{STORE}}")]
-    end
-    Core -->|{{PROTOCOL_AND_PURPOSE}}| External["{{EXTERNAL_SERVICE}}"]
+    app["app"]
 ```
 
-## Ключевой сценарий {{SCN_ID}}
+<a id="scn-001"></a>
+## SCN-001 — {{NAME}}
 
 ```mermaid
-%% ac_id: key-flow
+%% ac_id: scn-001-flow
 %% ac_state: target
-%% ac_purpose: критический сквозной сценарий {{SCN_ID}}
-%% ac_scope: {{SCOPE}}
+%% ac_purpose: взаимодействие систем в сценарии SCN-001
+%% ac_scope: SCN-001
 %% ac_legend: сплошная стрелка — запрос, пунктирная — ответ
 %% ac_revision: {{REVISION}}
 %% ac_normative: solution-architecture.md
 sequenceDiagram
     actor User as {{ACTOR}}
-    participant Client as {{CLIENT}}
-    participant Core as {{CORE}}
-    participant Store as {{STORE_OR_EXTERNAL}}
-    User->>Client: {{ACTION}}
-    Client->>Core: {{COMMAND}}
-    Core->>Store: {{PERSIST_OR_CALL}}
-    Store-->>Core: {{RESULT}}
-    Core-->>User: {{OBSERVABLE_OUTCOME}}
+    participant App as app
+    participant Service as {{SERVICE}}
+    User->>App: {{TRIGGER}}
+    App->>Service: {{OPERATION_AND_INPUT}}
+    alt {{SUCCESS_CONDITION}}
+        Service-->>App: {{RESULT}}
+        App-->>User: {{VISIBLE_SUCCESS}}
+    else {{ALTERNATE_CONDITION}}
+        Service-->>App: {{ERROR_OR_ALTERNATE_RESULT}}
+        App-->>User: {{VISIBLE_ALTERNATE_OUTCOME}}
+    end
 ```
 
-При существенном жизненном цикле добавь диаграмму состояний. Для сложного взаимодействия покажи отдельную последовательность с отказом или повтором. Используй те же имена компонентов, что на обзорной схеме.
+Повтори раздел для каждого сценария из устава. Подставь номер в заголовок, якорь, ссылку из устава и `ac_id`. Оставь участников, вызовы и ветви, которые есть в сценарии. Возьми имена систем из технического обзора. Подпиши каждое существенное сообщение операцией, событием или результатом. Для каждой ветви покажи, кто получает итог и что меняется. При асинхронном выполнении различай принятие запроса и его завершение. Укажи, как участник узнаёт итог. Покажи параллельность, ожидание и повтор, когда они влияют на результат.
 
 ## Как запускается приложение
 
-{{ENTRY_POINT_CONFIGURATION_FRAMEWORK_WIRING_RESOURCE_OWNERS_STARTUP_SHUTDOWN_AND_FIRST_WORKING_SCENARIO}}
+1. {{ENTRY_POINT_FRAMEWORK_AND_REQUIRED_CONFIGURATION}}
+2. {{RESOURCE_OWNERS_CONNECTIONS_OR_BACKGROUND_WORK_AND_SHUTDOWN}}
+3. {{FIRST_RUNNABLE_SLICE_AND_OBSERVABLE_RESULT}}
+
+Расставь шаги в фактическом порядке запуска. Операционные команды выпуска помести в план запуска.
 
 ## Компоненты и контракты
 
-| Компонент/контракт | Ответственность и семантика | Владеет / граница | Совместимость | Требования |
-|---|---|---|---|---|
-| {{ITEM}} | {{RESPONSIBILITY}} | {{OWNERSHIP}} | {{RULE}} | {{REQ_IDS}} |
+### {{INTERFACE_OR_EVENT_NAME}}
 
-Для изменяемого интерфейса укажи участников, операцию или событие, вход, результат и ошибки. Порядок, повтор и совместимость опиши там, где они влияют на вызывающую сторону.
+{{CALLER_PROVIDER_OPERATION_AND_RESPONSIBILITY}}
+
+- **Вход** — {{INPUT_AND_PRECONDITIONS}}.
+- **Результат** — {{OUTPUT_OR_SIDE_EFFECT}}.
+- **Ошибки** — {{FAILURE_AND_CALLER_ACTION}}.
+
+Если на вызывающую сторону влияют порядок сообщений, повтор или совместимость версий, опиши правило рядом с этим контрактом. Сошлись на требование по его ID.
 
 ## Модель данных
 
-Опиши только затронутые данные. Если модель не меняется, зафиксируй это и дай
-ссылку на актуальное описание текущей системы.
+### {{ENTITY_OR_MESSAGE}}
 
-| Сущность / объект-значение / сообщение | Назначение и владелец | Существенные поля, типы и обязательность | Ключи, связи и кардинальность | Инварианты, состояния и жизненный цикл | Требования |
-|---|---|---|---|---|---|
-| {{DATA_ITEM}} | {{PURPOSE_AND_OWNER}} | {{FIELDS_TYPES_OPTIONALITY}} | {{KEYS_RELATIONS_CARDINALITY}} | {{INVARIANTS_STATES_RETENTION_EVOLUTION}} | {{REQ_IDS}} |
+{{PURPOSE_OWNER_AND_RELEVANT_REQUIREMENT}}
+
+| Поле | Тип и обязательность | Ограничение |
+|---|---|---|
+| `{{FIELD}}` | {{TYPE_AND_NULLABILITY}} | {{KEY_INDEX_UNIQUENESS_OR_RULE}} |
+
+Укажи кратко связи и кардинальность. Для значимых состояний запиши переход в форме «событие → новое состояние → побочный эффект». Здесь же укажи срок хранения, чувствительность данных и правила изменения формата, если они существенны.
 
 ```mermaid
 %% ac_id: data-model
@@ -92,14 +107,13 @@ erDiagram
 на `classDiagram`. Если модель данных не меняется, удали схему и таблицу,
 зафиксируй отсутствие изменений и дай ссылку на актуальную текущую модель.
 
-## Данные, безопасность и надёжность
+## Гарантии и восстановление
 
-| Область | Решение / инвариант | Отказ и восстановление | Проверка / сигнал |
-|---|---|---|---|
-| Данные и консистентность | {{SOR_TRANSACTIONS_IDEMPOTENCY_RETENTION}} | {{FAILURE_RECOVERY}} | {{VER_OR_SIG}} |
-| Безопасность/приватность | {{TRUST_AUTH_SENSITIVE_DATA_ABUSE}} | {{FAILURE_RECOVERY}} | {{VER_OR_SIG}} |
-| Производительность/надёжность | {{BUDGET_AND_MECHANISM}} | {{FAILURE_RECOVERY}} | {{VER_OR_SIG}} |
-| Эксплуатация | {{DEPLOYMENT_LOGS_METRICS_RUNBOOK}} | {{FAILURE_RECOVERY}} | {{VER_OR_SIG}} |
+Выбери правила, от которых зависит корректность реализации. Для каждого укажи условие, действие системы и наблюдаемый результат. Сохрани существенные границы транзакций, проверки доступа, численные пределы производительности и эксплуатации.
+
+| Условие или отказ | Действие системы | Как проверить результат |
+|---|---|---|
+| {{CONDITION}} | {{RECOVERY_OR_SAFE_STOP}} | {{OBSERVABLE_RESULT_OR_VER_SIG_LINK}} |
 
 ## Реализация и основания
 

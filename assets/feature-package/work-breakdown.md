@@ -5,19 +5,20 @@ architecture_revision: "{{REVISION}}"
 human_review_status: "{{AWAITING_HUMAN_REVIEW|CHANGES_REQUESTED|APPROVED|REJECTED|ON_HOLD}}"
 code_revision: "{{COMMIT_OR_SNAPSHOT}}"
 task_source: markdown
+task_type_labels: "Продуктовая, Техническая"
 artifact_language: "{{USER_LANGUAGE}}"
 updated_at: "{{YYYY-MM-DD}}"
 ---
 
 # Порядок работ и задачи
 
-Укажи тип задачи перед ссылкой: «Продуктовая» или «Техническая». Для технической задачи назови потребителя результата. В каждой карточке опиши конкретное изменение и нужные входы.
+В колонке «Тип задачи» выбери одно значение: «Продуктовая» или «Техническая». Для технической задачи назови потребителя результата. В каждой карточке опиши конкретное изменение и нужные входы.
 
 <!-- AC:IMPLEMENTATION_TASKS -->
 
-| Задача | Инкремент | Требования | Зависимости | Статус | Блокер | Приёмка | Проверка | Результат |
-|---|---|---|---|---|---|---|---|---|
-| [TASK-001 — {{NAME}}](#task-001) | [INC-001](rollout-and-acceptance.md) | [{{REQ_IDS}}](requirements-and-risks.md) | — | {{PLANNED|READY|BLOCKED|IN_PROGRESS|DONE|CANCELLED}} | {{REASON_OR_DASH}} | {{TESTABLE_RESULT}} | [{{VER_IDS}}](rollout-and-acceptance.md) | {{LINK_OR_DASH}} |
+| Задача | Тип задачи | Инкремент | Требования | Зависимости | Статус | Блокер | Приёмка | Проверка | Результат |
+|---|---|---|---|---|---|---|---|---|---|
+| [TASK-001 — {{NAME}}](#task-001) | {{TASK_TYPE}} | [INC-001](rollout-and-acceptance.md) | [{{REQ_IDS}}](requirements-and-risks.md) | — | {{TASK_STATUS}} | {{REASON_OR_DASH}} | {{TESTABLE_RESULT}} | [{{VER_IDS}}](rollout-and-acceptance.md) | {{LINK_OR_DASH}} |
 
 <a id="task-001"></a>
 ## TASK-001 — {{NAME}}

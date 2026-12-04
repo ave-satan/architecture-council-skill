@@ -63,9 +63,13 @@ edits need the project's coding workflow, not a design exercise.
 - In a task breakdown, label each task **Product** or **Technical** in the user's
   language by its primary deliverable. A product task delivers an observable
   scenario. Its scope includes the engineering work specific to that scenario.
-  Split out technical work when it delivers a separately verifiable capability
-  or prerequisite. Name the consuming scenario or task, the concrete change and
-  how to verify it. Use one delivery order with explicit dependencies.
+  Give a shared prerequisite its own Technical task when it has a concrete
+  deliverable that its consumers can use and verify independently. Check the
+  actual design for application startup and shutdown, configuration, migrations,
+  integrations and recovery. Keep scenario-specific work with its product task.
+  When splitting an existing card, move ownership and acceptance of the
+  prerequisite to the new task and link its consumers. Display the task type
+  as a separate property or column in the task list.
 - Before handoff, walk the proposed first runnable slice from startup to its
   observable result. Map each necessary new integration, database or framework
   change to a task or an explicit step inside one. Link existing capabilities

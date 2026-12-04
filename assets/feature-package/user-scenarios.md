@@ -36,6 +36,8 @@ updated_at: "{{YYYY-MM-DD}}"
 
 {{ACTOR_TRIGGER_RELEVANT_JOURNEY_STEPS_ALTERNATE_PATH_AND_OBSERVABLE_OUTCOME}}
 
+[Взаимодействие систем](solution-architecture.md#scn-001)
+
 ## Пользовательские интерфейсы
 
 {{WHEN_PRESENT_ENTRY_POINT_CONTROLS_VISIBLE_STATES_ERROR_AND_RECOVERY_BY_STEP_OTHERWISE_OMIT_SECTION}}
@@ -57,9 +59,9 @@ updated_at: "{{YYYY-MM-DD}}"
 
 ## Открытые вопросы и готовность
 
-| ID | Вопрос / влияние | Владелец / срок | Статус |
-|---|---|---|---|
-| Q-001 | {{ONE_CHOICE_CONCRETE_CASE_RECOMMENDATION_AND_IMPACT}} | {{OWNER_AND_DUE}} | {{OPEN|ASSUMED|CLOSED|BLOCKING}} |
+| ID | Вопрос / влияние | Ответ | Владелец / срок | Статус |
+|---|---|---|---|---|
+| Q-001 | {{ONE_CHOICE_CONCRETE_CASE_RECOMMENDATION_AND_IMPACT}} | | {{OWNER_AND_DUE}} | {{OPEN|ASSUMED|CLOSED|BLOCKING}} |
 
 - Готовность / заблокированная работа: `{{READY|READY_WITH_ASSUMPTIONS|BLOCKED}}` / {{SCOPE_OR_NONE}}
 - Следующая стадия: {{STAGE}}
