@@ -457,6 +457,19 @@ Implement the existing CSV contract; exclude import. Read the linked requirement
         set_meta(self.package / "human-review.md", status="APPROVED")
         self.assertRejected(self.validate(), "не совпадает human review status")
 
+    def test_separate_legacy_human_review_requires_its_recorded_owner_decision(self):
+        for document in self.package.glob("*.md"):
+            set_meta(document, human_review_status="APPROVED")
+        self.stamp()
+        review = self.package / "human-review.md"
+        set_meta(review, status="APPROVED")
+        self.assertRejected(self.validate(), "human-review.md")
+        review.write_text(review.read_text().split("# Human review")[0] + "# Human review\n\n"
+                          "| Owner | Decision | Source |\n|---|---|---|\n"
+                          "| Owner | Approved | Chat message 2 |\n")
+        result = self.validate()
+        self.assertEqual(0, result.returncode, result.stdout)
+
     def test_draft_never_reports_handoff_readiness(self):
         p=self.root / "draft"
         run("init_feature_package.py",p,"--level","L1","--context","greenfield","--language","ru","--feature","Черновик","--slug","draft")

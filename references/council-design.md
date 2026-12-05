@@ -1,7 +1,6 @@
 # Полное проектирование через Council
 
-Before taking the first project action, read [protocol.md](protocol.md)
-completely. It is the normative workflow and gate definition.
+Use the [protocol reading guide](protocol.md#как-пользоваться-протоколом). Start with classification and the applicable stage matrix (§3). Consult the role rules (§4) when assigning reviewers and the current stage (§§6–7) before executing it. Check the handoff criteria (§§14–16) before presenting the package.
 
 Read [decisions.md](decisions.md) only when a rule is
 ambiguous, challenged, or needs its original rationale. Do not load it by
@@ -17,21 +16,10 @@ to load into context all at once.
 
 ## Start the run
 
-1. Determine the user's language and keep every user-facing artifact, question,
-   review, table heading, diagram label, and explanation in that language.
-   Preserve exact code identifiers, paths, commands, API or model names,
-   configuration values, and external contracts verbatim. Technical exceptions
-   do not permit English connective or descriptive prose: translate ordinary
-   wording around the exact term and avoid mixed-language phrases when a clear
-   local-language equivalent preserves the meaning.
-2. Confirm that the user is asking for architecture design. If they only ask to
-   load or prepare the skill, wait for the feature-design command.
-3. Establish the feature boundary, business goal, greenfield or brownfield
-   context, evidence location, and Architecture Package destination.
-4. Classify the change as L0-L3 using the protocol. For L0, explain that the
-   Council is unnecessary; for a bounded brownfield feature use
-   [lightweight design](lightweight-design.md), or ordinary planning for a trivial
-   edit. An explicitly requested Council still uses its applicable profile.
+1. Apply the language and authority rules in [SKILL.md](../SKILL.md).
+2. Establish the feature boundary, goal, project context, evidence location and package destination.
+3. Apply the shared reliability intake before developing options or assigning design reviews.
+4. Classify the change using protocol §3. Record the impact assessment and the reason for the selected Council profile. For an explicit independent review of an L0 change use the L1 execution profile.
 5. Keep the mandatory core for the level/context and add specialist roles
    triggered by the feature's risks. The initializer adds the mandatory core.
 6. Create the package with the deterministic initializer. Resolve this skill's
@@ -51,26 +39,7 @@ Russian, translate every copied human-readable template and diagram label into
 the user's language immediately after initialization and before presenting or
 continuing the package. Do not translate technical identifiers or contracts.
 
-New packages use `001 — Синхронизация календаря`: the next number in the project's
-shared package directory and a short meaningful title in the user's language.
-Let the initializer allocate the number; do not build dated slugs or manually
-guess the next number. Use that same numbered name in human-facing links and
-summaries. `--slug` is optional technical metadata, not the visible package name.
-The default package root is `./architecture`; reuse the project's established
-root if different. Continue the same package in place; a continuation does not
-allocate another number. Existing unnumbered packages stay usable; do not rename
-them without updating their references as a separate scoped change.
-
-Do not overwrite a non-empty target. If a package already exists, inspect it and
-continue its current architecture revision instead of reinitializing it.
-
-Before changing an existing package after a material requirement or evidence
-change, run the continuation preflight in the package contract and update only
-the affected current documents. Use repository history for recovery when it is
-available. Never create full package copies, versioned document duplicates,
-`.architecture-council-work`, or full-package archives inside the package. If a
-non-versioned workspace genuinely needs rollback protection, use one temporary sibling backup
-outside the package and remove it after validation.
+Let the initializer allocate the number and title in the project's package root. Continue an existing package in place. Before editing a saved package after material input changes, follow the [continuation preflight](package-contract.md#продолжение-прогона).
 
 ## Enforce the design-only boundary
 
@@ -84,20 +53,7 @@ The skill does not broaden the permissions granted by the user's request.
 
 ## Orchestrate the Council
 
-Follow the stage order and gates in the protocol:
-
-1. Intake and clarification.
-2. Classification and role selection.
-3. Brownfield discovery or greenfield context definition.
-4. Atomic functional, quality-attribute, constraint, and acceptance requirements.
-5. Independent specialist reviews.
-6. Solution Space Exploration across relevant mechanism axes.
-7. Independent Solution Space Challenge before any preferred candidate is shown.
-8. Candidate Architecture plus genuinely viable alternatives selected from the
-   mapped solution families.
-9. Business-led preliminary arbitration only after the coverage gate passes.
-10. Targeted refinement, independent Red Team, final arbitration, package
-    validation, and Human Review handoff.
+Use the stages and gates selected by protocol §3.2. The detailed stage procedures are in §7.
 
 For L2-L3, require a bounded solution-space map and an independent challenger.
 Separate user outcomes, environment facts, explicit constraints, preferences and
@@ -105,7 +61,7 @@ implementation hypotheses. Preserve original wording and provenance. A mentioned
 technology is not automatically mandatory; an explicit requirement needs no magic
 keyword. Before deep work, clarify ambiguous constraints that exclude major
 families: what need do they protect and which part of the solution do they cover?
-Compare conditional interpretations read-only while awaiting clarification; never
+After the reliability intake, compare conditional interpretations of implementation constraints read-only; never
 silently weaken a prohibition or choose/execute a dependent solution without
 confirmation. Do not re-ask settled constraints.
 
@@ -136,7 +92,7 @@ result across requirements and stages. Additional conditions or reruns need a
 distinct outcome, failure mode or a relevant change that can invalidate it.
 An unrun integration test is not automatically a design blocker. Before blocking,
 name the decision-changing unknown and the smallest dependent scope; continue
-available research and conditional design. Preserve genuine no-go gates and never
+independent discovery. Continue conditional design only after the reliability intake permits it. Preserve genuine no-go gates and never
 claim runtime readiness from documentation or an accepted risk.
 
 Use independent agents for the initial specialist conclusions, Solution Space
@@ -190,11 +146,9 @@ an input change rather than falsely labeling it a search failure.
 
 ## Maintain package quality
 
-Lead the charter with the user's journey. Name each feature as a distinct action (for example, send a message or upload a document), show the observable response and connect the steps into use cases. Describe applicable screens, chat controls or other interfaces and their significant states. Ask one independently answerable question per open decision. Give each question a separate Answer column in its table. Leave the cell empty until an answer arrives. On continuation, update the existing row, retain the original question and keep partial answers open. Close the question once resolved and apply the decision to the affected design. Preserve answered rows. Omit an empty question table when there are no questions to record. Put classification after the product narrative.
+Lead the charter with the user’s journey and observable outcomes. Show the applicable interface and its significant states. Keep each product question, its answer and its status in one Q row in the charter, including after closure. Keep partial answers open. Apply the resulting rule in the requirements, referencing the Q. Put classification after the product narrative.
 
-Use the first Mermaid diagram for technical architecture. Draw one application node per independently launched unit. Use `app` for a single application. Use short names such as `api` and `worker` when they run separately. Add the actual external services, stores and brokers and label connections with their protocol or interface. During review, identify what starts each application node. Fold in-process modules into the unit that runs them. Put actors, business steps and their order in the sequence diagram.
-
-Give every use case defined in the charter its own UML sequence diagram in the target design. Link each charter scenario to its diagram. Review each path from its trigger to the observable outcome, including material alternatives and asynchronous completion. Use only the actors and systems involved. Label messages with their meaning.
+Use the [diagram matrix](package-contract.md#диаграммы-по-уровням). When the technical overview applies, place it first. Draw independently launched units, stores and external systems with their actual interfaces. Fold in-process modules into the unit that runs them. Link each charter scenario to its own sequence diagram. Review its actual messages from trigger through material branches to the observable result, including asynchronous completion.
 
 Then show lifecycle where significant, data models and interface contracts. Show the first runnable slice, including configuration, framework wiring and ownership of connections or background workers. Record the rationale, alternative and consequence of material decisions. See [C4 views](https://c4model.com/diagrams), [arc42 runtime scenarios](https://docs.arc42.org/section-6/) and [architecture decisions](https://docs.arc42.org/section-9/).
 
@@ -202,39 +156,13 @@ Write the target design for a developer preparing to implement it. Open with wha
 
 Organize delivery into two parts: the ordered production launch procedure, then acceptance tests and the release decision each result supports. Keep task details in their canonical implementation view. At handoff reconcile the arbiter recommendation with actual review validation and open role gates. State the affected scope and conditions in the README and final message. A failed gate precludes declaring that scope ready.
 
-Write the README for the owner deciding what to hand to development. Use each document’s visible title in navigation links, in the artifact language. Link the implementation plan when it exists. Use the four
-decision sections in the README template. Start with the affected person, their
-problem and one end-to-end example. Explain the proposed behavior and the reason
-for the design choice. Translate material technical limits into consequences the
-owner can recognize. For each open product question, include a concrete case,
-the Council recommendation and what the answer changes. The owner must be able
-to answer from the README alone. Assign environment checks to their actual owner.
-End with the precise scope recommended for handoff, its blockers and one request
-for the decision needed now. If rework is needed, specify what must change. If
-the user already decided, record their architectural decision. Track implementation tasks in their task system.
+Use the README template and protocol §13 to write for the owner deciding what to hand to development. Aim for 200–350 words or less when the decision is simple. Use the goal, an example and the decisive tradeoff to explain the recommendation. Link to documents by their visible titles.
 
-Use the root `README.md` as the single current decision, default human reading
-surface, and compact package index. Aim for 200–350 words for its decision
-content, shorter for a blocked evidence decision; keep navigation brief and
-separate from the decision sections.
-State the goal and recommendation, the decisive tradeoff/nearest alternative,
-all material blockers or risks with consequences, what is actually verified,
-and the concrete decision now needed. Do not omit a material condition to fit
-the target length; group related details and link their evidence.
-Use plain language in the body; keep machine statuses and IDs in metadata or
-linked technical documents unless they help the decision. A diagram is optional
-when it explains the decision more clearly than prose.
+Present only product choices that affect the current handoff, with enough context and consequences to answer them here. Link to the corresponding Q row. Record incoming product answers in that row. Reserve `AC:HUMAN_REVIEW` for the owner’s decision on the package revision.
 
-Keep the `AC:HUMAN_REVIEW` section in README as the record of the user's actual
-answer, not a form the user must fill out. Requirements, reviews and traceability
-remain available through a basic document navigation block for targeted technical
-review. Do not repeat their content in README or make them a mandatory reading
-route for the owner. Do not create `decision-brief.md` in new packages. When a
-sectioned package is revised, merge any current legacy brief into README and
-remove the duplicate after updating links; untouched legacy packages remain valid.
-Apply these rules on continuation too: refresh the current README and explain
-only material changes in chat. Git history preserves superseded prose; retain a
-superseded ADR only when the current decision explicitly depends on it.
+End with the exact scope ready for handoff and a direct request to approve it or resolve the blocker. Distinguish prerequisites to start development from checks needed for a pilot or release. When the owner already decided this revision, state that decision and the next authorized action.
+
+On continuation, update the current README. When revising a sectioned package with a legacy decision brief, move the current decision into README, update links and remove the duplicate. Leave untouched legacy packages valid.
 
 - Write each fact, rationale, risk and status once in its canonical document;
   elsewhere use a descriptive link. Prefer dense tables and bounded lists over
@@ -282,8 +210,10 @@ last edit to Charter, Requirements, or Context/Dossier, run:
 python3 <skill-dir>/scripts/record_classification.py <package-directory>
 ```
 
-Before Human Review, validate the candidate first. Use the package's actual
-level, context, language and roles in both commands below:
+Before Human Review, validate the candidate first. Read the saved package
+through its project binding. When the CLI requires a local snapshot, preserve
+the Markdown and frontmatter exactly as read. Use the package's actual level,
+context, language and roles in both commands below:
 
 ```bash
 python3 <skill-dir>/scripts/validate_package.py <package-directory> \
@@ -312,6 +242,12 @@ python3 <skill-dir>/scripts/validate_package.py <package-directory> \
   --phase review
 ```
 
+After saving the result row, read back the persisted documents for the review
+command. If the editor changes the serialization, validate what it saved.
+Keep structural diagnostics distinct from open design or integration gates.
+Report a failed candidate against its actual revision and command. A run on a
+rewritten diagnostic copy cannot certify the saved package.
+
 Resolve any review errors before handoff. If corrections change the validated
 package, repeat candidate → record the current result → review.
 
@@ -325,26 +261,7 @@ the assumed display path, not an additional verification task for the user.
 
 ## Keep continuation bounded
 
-Before a series of experiments, set one branch budget in the existing evidence
-plan: decision affected, sufficient evidence, total time/attempts including tools
-and reviews, and stop/switch criteria. Reassess value before repairing the harness
-or adding another experiment; a new subtask does not reset the budget. Follow
-protocol section 10 and preserve existing authorization within its scope.
-Compare conditional scenarios while requirements are open; do not block useful
-comparison to make the user choose a mechanism prematurely.
-
-Before device execution, group independent checks sharing setup into one bounded
-session: prepare a hypothesis/case matrix, install once, reuse granted permissions
-within their scope, run isolated cases, then clean up once. This is the
-orchestrator's responsibility, not something the user must request. Use separate
-sessions when an earlier result determines the next experiment or isolation,
-safety or authorization requires it; explain the dependency. Define per-case
-outcomes and reset, case-local failures versus session-wide stop conditions,
-and a total session limit before starting. A failed case should not cancel
-independent cases unless isolation, safety or trustworthy measurement is lost.
-Batching does not authorize additional cases or require simultaneous execution.
-Keep the runner proportional: group existing commands where possible rather
-than building a general test framework for one short experiment.
+For new research and continuation, use protocol §10 for the decision affected, evidence budget, stop conditions and grouping of experiments. Apply the reliability intake before comparing mechanisms for failure handling.
 
 Keep README as the current decision, basic package navigation, and next gate.
 Keep risks and assumptions in requirements-and-risks.md, and the current-to-target path,
@@ -380,8 +297,7 @@ answer in chat; record their answer and source yourself without inventing approv
 
 An approved revision can still be reviewed elsewhere. Any material change to
 requirements, architecture, or evidence creates a new revision and returns the
-package to Human Review. Create `work-breakdown.md` only when implementation
-preparation is requested; it is a plan/instruction, not permission to begin work.
+package to Human Review. When implementation preparation is requested, select the [task destination](../SKILL.md#task-output).
 
 ## Package navigation
 

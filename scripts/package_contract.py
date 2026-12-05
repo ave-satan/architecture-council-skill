@@ -42,8 +42,20 @@ COMPACT_ALIASES = {
 }
 
 
+FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---(?:\n|$)", re.S)
+ROLE_FIELD = re.compile(r"^selected_roles:[ \t]*([^\n]*)(?:\n[ \t]*-[ \t]+[^\n]+)*", re.M)
+
+
+def role_field_value(field: str) -> str:
+    first, *items = field.splitlines()
+    if not items:
+        return first.partition(":")[2].strip()
+    roles = [item.lstrip().removeprefix("-").strip().strip("\"'") for item in items]
+    return json.dumps(roles)
+
+
 def frontmatter(text: str) -> dict[str, str]:
-    match = re.match(r"\A---[ \t]*\n(.*?)\n---(?:\n|$)", text, re.S)
+    match = FRONTMATTER.match(text)
     result = {}
     if match:
         for line in match[1].splitlines():
@@ -58,6 +70,9 @@ def frontmatter(text: str) -> dict[str, str]:
                 else:
                     value = value.strip("'")
                 result[pair[1]] = str(value)
+        roles = ROLE_FIELD.search(match[1])
+        if roles:
+            result["selected_roles"] = role_field_value(roles[0])
     return result
 
 
@@ -129,16 +144,17 @@ def cells(line: str) -> list[str]:
     return [part.strip().replace(r"\|", "|") for part in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
 
 
-def table(text: str, marker: str) -> list[list[str]]:
-    """Read first table after a stable marker, excluding the localized header."""
+def table(text: str, marker: str | None = None) -> list[list[str]]:
+    """Read the first table (after a unique marker when specified), skipping its header."""
     text = without_code(text)
-    token = f"<!-- {marker} -->"
-    if text.count(token) != 1:
-        return []
-    lines = text.split(token, 1)[1].splitlines()
+    if marker is not None:
+        token = f"<!-- {marker} -->"
+        if text.count(token) != 1:
+            return []
+        text = text.split(token, 1)[1]
     started = False
     rows = []
-    for line in lines:
+    for line in text.splitlines():
         if line.lstrip().startswith("|"):
             started = True
             if re.fullmatch(r"\|[\s:|\-]+\|", line.strip()):
@@ -481,7 +497,9 @@ def check_roles(package, roles, report, template_mode):
             report.gate(f"Для выбранной роли нет завершённого запуска: {role}")
             continue
         run = latest[role]
-        if run[6] != "PASS":
+        if run[6] in {"CONDITIONAL_PASS", "REWORK", "BLOCKED"}:
+            report.gate(f"Role Runs {run[0]}: последний результат должен быть PASS (указан {run[6]})")
+        elif run[6] != "PASS":
             report.error(f"Role Runs {run[0]}: последний результат должен быть PASS")
         path = output_path(package, run[5])
         if path is None or (not compact and not useful(re.sub(r"\A---.*?\n---", "", path.read_text(), count=1, flags=re.S))):
@@ -561,6 +579,21 @@ def check_solution_space_coverage(package, level, report, template_mode):
             report.gate("Coverage: нет VIABLE кандидата; используй draft для незавершённого evidence")
 
 
+def check_approval(row, location, report):
+    if len(row) != 3:
+        report.error(f"{location}: требуется запись решения владельца для текущей ревизии")
+        return
+    owner, decision, source = row
+    # Keep localized conditions free-form. Match the decision itself, never a word in a quotation or negation.
+    outcome = decision.split(" — ", 1)[0].strip('`').casefold()
+    if outcome != "approved" and decision.casefold().rstrip(".") not in {"approved", "одобрено", "утверждено"}:
+        report.error(f"{location}: последнее решение должно содержать явное APPROVED")
+    for label, value in (("автор решения", owner), ("источник", source)):
+        value = value.strip('`').casefold()
+        if not useful(value) or value in {"ожидается", "нет", "n/a"}:
+            report.error(f"{location}: для APPROVED требуется {label}")
+
+
 def check_status_consistency(package, report, template_mode):
     if template_mode:
         return
@@ -575,10 +608,18 @@ def check_status_consistency(package, report, template_mode):
         readme_text = text_at(package, "README.md")
         legacy_decision = package / "decision-brief.md"
         human_review_text = readme_text
-        if without_code(readme_text).count("<!-- AC:HUMAN_REVIEW -->") != 1 and legacy_decision.is_file():
+        if "<!-- AC:HUMAN_REVIEW -->" not in without_code(readme_text) and legacy_decision.is_file():
             human_review_text = legacy_decision.read_text(encoding="utf-8")
-        if without_code(human_review_text).count("<!-- AC:HUMAN_REVIEW -->") != 1 or not table(human_review_text, "AC:HUMAN_REVIEW"):
-            report.error("README: отсутствует запись AC:HUMAN_REVIEW")
+        rows = table(human_review_text, "AC:HUMAN_REVIEW")
+        if not rows:
+            report.error("README: отсутствует запись AC:HUMAN_REVIEW или метка не уникальна")
+        elif readme.get("human_review_status") == "APPROVED":
+            row = next((r for r in reversed(rows) if len(r) >= 2 and r[1].strip('`') == revision), [])
+            check_approval(row[:1] + row[2:], "AC:HUMAN_REVIEW", report)
+    elif readme.get("human_review_status") == "APPROVED":
+        # The original split format stores the revision in the document header and uses three columns.
+        rows = table(text_at(package, "human-review.md"))
+        check_approval(rows[-1] if rows else [], "human-review.md", report)
     for path in sorted(package.glob("*.md")) + sorted((package / "adr").glob("*.md")):
         if ".template." in path.name or path.name.endswith("-template.md"):
             continue
@@ -652,11 +693,15 @@ def check_current_validation(package, report, template_mode, review_phase=True,
 
 
 def without_validation_record(text):
-    """Exclude only the result table when computing a validation candidate."""
+    """Exclude the not-yet-computed result fields when computing a validation candidate."""
     marker = '<!-- AC:PACKAGE_VALIDATION -->'
     visible = without_code(text)
     if visible.count(marker) != 1:
         return text
+    header = FRONTMATTER.match(text)
+    if header:
+        text = re.sub(r"^package_validation_status:.*$", "package_validation_status: PENDING",
+                      header[0], flags=re.M) + text[header.end():]
     lines = text.splitlines(keepends=True)
     marker_line = next(i for i, line in enumerate(visible.splitlines()) if marker in line)
     before, lines = ''.join(lines[:marker_line + 1]), lines[marker_line + 1:]
@@ -736,13 +781,25 @@ def check_evidence_hygiene(package, report, template_mode=False):
             report.error(f"{path.relative_to(package)}: дополнительный evidence не связан из Council Review")
 
 
-def classification_digest(package):
+def classification_digest(package, *, charter_text=None, legacy_bytes=False):
     digest = hashlib.sha256()
     for name in ("user-scenarios.md", "requirements-and-risks.md", "existing-system.md", "system-boundaries.md"):
         path = artifact_path(package, name)
         if path.is_file():
             raw = path.read_bytes()
             if compact_package(package) and name == "user-scenarios.md":
+                if charter_text is not None:
+                    raw = charter_text.encode("utf-8")
+                if not legacy_bytes:
+                    text = raw.decode("utf-8")
+                    header = FRONTMATTER.match(text)
+                    if header:
+                        def canonical_roles(match):
+                            roles = roles_value(role_field_value(match[0]))
+                            return "selected_roles: " + json.dumps(sorted(roles))
+                        normalized = ROLE_FIELD.sub(canonical_roles, header[1], count=1)
+                        text = text[:header.start(1)] + normalized + text[header.end(1):]
+                        raw = text.encode("utf-8")
                 raw = re.sub(rb"^classification_basis_sha256:.*$", b"classification_basis_sha256:", raw, flags=re.M)
             digest.update(path.name.encode() + b"\0" + raw + b"\0")
     return digest.hexdigest()
@@ -754,7 +811,8 @@ def check_classification(package, level, context, roles, report, template_mode):
     meta = frontmatter(text_at(package, "feature-classification.md"))
     if meta.get("level") != level or meta.get("context") != context:
         report.error("Classification: --level/--context не совпадают с документом")
-    if meta.get("classification_basis_sha256") != classification_digest(package):
+    stamp = meta.get("classification_basis_sha256")
+    if stamp != classification_digest(package) and stamp != classification_digest(package, legacy_bytes=True):
         report.error("Classification устарела: пересмотри риски/роли и выполни record_classification.py")
     for role in roles - KNOWN_ROLES:
         report.error(f"Неизвестная выбранная роль: {role}")
@@ -787,6 +845,21 @@ def mermaid_blocks(text):
             body.append(line)
     if fence is not None and language == "mermaid":
         yield start, "\n".join(body), False
+
+
+def has_sequence_message(lines):
+    """Recognize a sender, an arrow and a recipient before the Mermaid message label."""
+    directives = {"note", "participant", "actor", "create", "title", "alt", "else", "opt", "par", "and",
+                  "loop", "critical", "option", "break", "box", "rect"}
+    for line in lines:
+        for statement in line.split(";"):
+            route, colon, _ = statement.strip().partition(":")
+            if not colon or not route or route.split()[0].casefold() in directives:
+                continue
+            endpoints = re.split(r"(?:<<)?--?(?:>>?|x|\)|[/\\])", route, maxsplit=1)
+            if len(endpoints) == 2 and endpoints[0].strip() and endpoints[1].strip().lstrip("+-").strip():
+                return True
+    return False
 
 
 def check_diagrams(package, report, allow_missing_render=False, context="greenfield", level="L2"):
@@ -842,6 +915,8 @@ def check_diagrams(package, report, allow_missing_render=False, context="greenfi
                     report.error(f"{location}: у схемы {fields['id']} нет сценария в уставе")
                 if fields.get("state") != "target" or content[:1] != ["sequenceDiagram"]:
                     report.error(f"{location}: {fields['id']} требует sequenceDiagram с ac_state: target")
+                elif not has_sequence_message(content[1:]):
+                    report.error(f"{location}: у {fields['id']} нет сообщения между участниками сценария")
         if historical and not useful(expected_revision or ''):
             report.error(f'{location}: историческая схема требует architecture_revision документа')
         if expected_revision and fields.get("revision") and not PLACEHOLDER_RE.search(expected_revision) and fields["revision"] != expected_revision:

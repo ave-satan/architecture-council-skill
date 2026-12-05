@@ -29,6 +29,10 @@ class ScenarioFlowCLI(unittest.TestCase):
                     (first + second.replace("scn-002-flow", "scn-003-flow"), "нет сценария в уставе"),
                     (first + second.replace("sequenceDiagram", "flowchart LR"), "требует sequenceDiagram"),
                     (first + second.replace("ac_state: target", "ac_state: current"), "ac_state: target"),
+                    (first.replace("User->>Writer: Export", "") + second, "нет сообщения"),
+                    (first.replace("User->>Writer: Export", "participant U as User\n%% U->>Writer: hidden\n"
+                                   "Note over U: U->>Writer: example") + second, "нет сообщения"),
+                    (first.replace("User->>Writer: Export", "User--)+Writer: Export") + second, None),
                 ]
                 for body, diagnostic in cases:
                     with self.subTest(diagnostic=diagnostic):

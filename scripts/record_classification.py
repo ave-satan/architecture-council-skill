@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Record the input digest after the Council has rechecked classification and roles."""
 import argparse
+import json
 import re
 from pathlib import Path
-from package_contract import artifact_path, classification_digest, frontmatter, mandatory_roles, selected_roles
+from package_contract import FRONTMATTER, ROLE_FIELD, roles_value, artifact_path, classification_digest, frontmatter, mandatory_roles, selected_roles
 
 
 def main():
@@ -22,15 +23,22 @@ def main():
         parser.error("В ledger отсутствуют обязательные роли нового профиля")
     if not all(artifact_path(package, name).is_file() for name in ("user-scenarios.md", "requirements-and-risks.md", "existing-system.md" if context == "brownfield" else "system-boundaries.md")):
         parser.error("Отсутствуют входы классификации")
-    import json
-    values = {"classification_basis_sha256": classification_digest(package), "selected_roles": json.dumps(sorted(roles))}
-    for key, value in values.items():
-        line = f"{key}: {value}"
-        pattern = rf"^{key}:.*$"
-        if re.search(pattern, text, re.M):
-            text = re.sub(pattern, lambda _: line, text, count=1, flags=re.M)
+    header = FRONTMATTER.match(text)
+    fields = header[1]
+    if roles_value(meta.get("selected_roles", "")) != roles:
+        replacement = "selected_roles: " + json.dumps(sorted(roles))
+        if ROLE_FIELD.search(fields):
+            fields = ROLE_FIELD.sub(replacement, fields, count=1)
         else:
-            text = text.replace("---\n", "---\n" + line + "\n", 1)
+            fields += "\n" + replacement
+    stamp_field = re.compile(r"^classification_basis_sha256:.*$", re.M)
+    if not stamp_field.search(fields):
+        fields += "\nclassification_basis_sha256:"
+    def with_fields(value):
+        return text[:header.start(1)] + value + text[header.end(1):]
+    digest = classification_digest(package, charter_text=with_fields(fields))
+    fields = stamp_field.sub("classification_basis_sha256: " + digest, fields, count=1)
+    text = with_fields(fields)
     path.write_text(text, encoding="utf-8")
     print("Зафиксированы входы Classification. Команда не оценивает риск и не утверждает решение за человека.")
 

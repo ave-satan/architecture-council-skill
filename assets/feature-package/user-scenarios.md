@@ -57,11 +57,11 @@ updated_at: "{{YYYY-MM-DD}}"
 Требования, ожидания качества, риски и допущения ведутся в
 [Требования, риски и допущения](requirements-and-risks.md), а не повторяются здесь.
 
-## Открытые вопросы и готовность
+## Вопросы, ответы и готовность
 
 | ID | Вопрос / влияние | Ответ | Владелец / срок | Статус |
 |---|---|---|---|---|
-| Q-001 | {{ONE_CHOICE_CONCRETE_CASE_RECOMMENDATION_AND_IMPACT}} | | {{OWNER_AND_DUE}} | {{OPEN|ASSUMED|CLOSED|BLOCKING}} |
+| <a id="q-001"></a>Q-001 | {{ONE_CHOICE_CONCRETE_CASE_RECOMMENDATION_AND_IMPACT}} | | {{OWNER_AND_DUE}} | {{OPEN|ASSUMED|CLOSED|BLOCKING}} |
 
 - Готовность / заблокированная работа: `{{READY|READY_WITH_ASSUMPTIONS|BLOCKED}}` / {{SCOPE_OR_NONE}}
 - Следующая стадия: {{STAGE}}

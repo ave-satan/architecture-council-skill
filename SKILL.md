@@ -9,6 +9,14 @@ Design one feature at the depth its impact requires. Choose the mode before
 loading its workflow; a lightweight specification is not a reduced Council
 package and must not inherit its roles, gates or document set.
 
+## Reliability intake for both design modes
+
+Before designing, establish the required behavior during failures. Read the request, relevant project contracts and accepted earlier designs. Carry forward guarantees that apply to this feature and cite their source. A retry in the code or a value proposed in an earlier draft describes a mechanism or assumption, not the user's tolerance for loss or downtime.
+
+If those sources leave a relevant guarantee unknown or contradictory, ask the user before proposing an architecture, writing the solution or assigning design reviews. Wait for the answer; discovery can continue. Ask in terms of a concrete user outcome: “If the chat times out after receiving a reminder, is a duplicate acceptable, or should the bot hold the next attempt for an operator?” Ask about acceptable interruption, recovery time or data loss only where relevant. Do not invent SLOs. If the owner accepts best effort or delegates the choice, record what that permits and proceed.
+
+On continuation, reuse confirmed answers. Ask about unresolved guarantees relevant to the current scope, including assumptions carried over from earlier designs. Put the response in the existing question row and the resulting observable guarantee in the specification or requirements. Connect the design and acceptance criterion to that guarantee.
+
 ## Select the mode
 
 - **Lightweight design:** a bounded feature in an existing project that fits its
@@ -21,7 +29,8 @@ package and must not inherit its roles, gates or document set.
   change, material uncertainty about system-wide behavior, or high-impact/
   hard-to-reverse work. Read [Council design](references/council-design.md) and
   follow its protocol. An explicit request for independent Council review also
-  selects this mode.
+  selects this mode. For an otherwise L0 change, record that assessment in the
+  classification rationale and run the minimum Council profile, L1.
 - **Prepare or continue implementation:** inspect the selected existing design.
   For a lightweight specification, follow the continuation section of
   [lightweight design](references/lightweight-design.md); do not convert it into
@@ -29,8 +38,6 @@ package and must not inherit its roles, gates or document set.
   [implementation preparation](references/implementation-preparation.md) and
   [package contract](references/package-contract.md). Reuse the existing artifact,
   not a new package or a repeat Council.
-
-When preparing or updating tasks, use [TaskNotes](references/tasknotes.md) if the user selected it or the project already uses it for this feature. In that case the cards are the only task record. Skip the Markdown task output and its local plan check in either design mode. Otherwise follow the Markdown workflow.
 
 Do not select by lines of code or the word “small” alone. A material change to
 money movement, authorization boundaries, regulated/organizationally critical
@@ -44,6 +51,15 @@ Do not downgrade an existing Council package with unresolved gates to bypass the
 A separate small extension may use a lightweight spec linked to that package
 when its decisions and obligations remain intact. Ordinary implementation-only
 edits need the project's coding workflow, not a design exercise.
+
+### Task output
+
+A design-only request ends with the specification or Council package.
+Create or update tasks when the user requests implementation preparation, a task
+breakdown or work on an existing plan. Honor the user's choice of TaskNotes or
+Markdown. If none is specified, use [TaskNotes](references/tasknotes.md) when
+the project tracks this feature's work there. Otherwise use the design mode's Markdown workflow.
+Keep task details, dependencies and status in that one place.
 
 ## Shared boundaries
 
@@ -60,6 +76,8 @@ edits need the project's coding workflow, not a design exercise.
   framework wires components together, who owns resources at startup/shutdown,
   and where relevant data is stored, migrated and committed. In an existing
   system, link the working path and describe the changes. Scale detail to impact.
+  Before handing off the design, check that the first runnable slice has a path
+  from startup to its observable result.
 - In a task breakdown, label each task **Product** or **Technical** in the user's
   language by its primary deliverable. A product task delivers an observable
   scenario. Its scope includes the engineering work specific to that scenario.
@@ -70,10 +88,9 @@ edits need the project's coding workflow, not a design exercise.
   When splitting an existing card, move ownership and acceptance of the
   prerequisite to the new task and link its consumers. Display the task type
   as a separate property or column in the task list.
-- Before handoff, walk the proposed first runnable slice from startup to its
-  observable result. Map each necessary new integration, database or framework
-  change to a task or an explicit step inside one. Link existing capabilities
-  where reused. Make uncovered implementation work visible in the plan.
+- When preparing tasks, map each integration, database or framework change
+  needed by the first runnable slice to a task or a step inside one. Link reused
+  capabilities and close gaps before handing off the breakdown.
 - When an unresolved product choice changes observable behavior and blocks a task,
   ask the user in the current chat as soon as the choice becomes clear, before
   finalizing the task breakdown. Give a concrete scenario and the consequence of

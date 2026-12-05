@@ -9,7 +9,7 @@ missed_solution_family_status: "{{NONE|REWORKED|OPEN|NOT_APPLICABLE_L1}}"
 coverage_challenger_run_id: "{{RUN_ID_OR_NA}}"
 coverage_challenger_actor_id: "{{ACTOR_ID_OR_NA}}"
 coverage_input_revision: "{{INPUT_REVISION_OR_NA}}"
-package_validation_status: "{{PASS|FAIL|WARNINGS}}"
+package_validation_status: PENDING
 artifact_language: "{{USER_LANGUAGE}}"
 updated_at: "{{YYYY-MM-DD}}"
 ---

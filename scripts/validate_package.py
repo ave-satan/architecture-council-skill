@@ -219,7 +219,7 @@ def main() -> int:
     check_evidence_hygiene(package, report, args.template_mode)
     if args.phase == "draft" or args.template_mode:
         print("Проверен только черновик/шаблон; это не PASS готовности к handoff.")
-    if args.validation_candidate:
+    if args.validation_candidate and not report.errors and args.phase == "review" and not args.template_mode:
         print("Проверен кандидат validation section; зафиксируй PASS для текущей revision и повтори обычную review-проверку. Это ещё не handoff readiness.")
 
     for message in report.errors:
